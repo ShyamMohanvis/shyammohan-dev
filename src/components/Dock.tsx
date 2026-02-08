@@ -50,9 +50,17 @@ const DOCK_ITEMS = [
   { id: "resume", icon: Icons.FileText, label: "Resume", href: "/resume.pdf", external: true },
 ];
 
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/personal_portfolio" : "";
+
 export default function Dock() {
   const mouseX = useMotionValue(Infinity);
   const [showResume, setShowResume] = useState(false);
+
+  // Update resume href with base path
+  const dockItemsWithBasePath = DOCK_ITEMS.map(item => ({
+    ...item,
+    href: item.id === "resume" ? `${BASE_PATH}${item.href}` : item.href
+  }));
 
   return (
     <>
@@ -61,7 +69,7 @@ export default function Dock() {
         onMouseLeave={() => mouseX.set(Infinity)}
         className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex h-16 items-end gap-3 rounded-2xl glass-panel px-4 pb-3"
       >
-        {DOCK_ITEMS.map((item) => (
+        {dockItemsWithBasePath.map((item) => (
           <DockIcon
             key={item.id}
             mouseX={mouseX}

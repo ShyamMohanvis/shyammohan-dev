@@ -4,6 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { ExternalLink, Github, X, Zap } from "lucide-react";
 
+// Helper for GitHub Pages Base Path
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/personal_portfolio" : "";
+
 // Project Data - Restored Original Structure
 const projects = [
     {
@@ -20,8 +23,8 @@ const projects = [
         span: "md:col-span-2 md:row-span-1",
         mediaType: "image",
         badge: "🏆 HACKATHON WINNER",
-        mediaUrl: "/civic-lens-hero.png",
-        demoUrl: "/civic-lens-hero.png"
+        mediaUrl: `${BASE_PATH}/civic-lens-hero.png`,
+        demoUrl: `${BASE_PATH}/civic-lens-hero.png`
     },
     {
         id: "namastestay",
