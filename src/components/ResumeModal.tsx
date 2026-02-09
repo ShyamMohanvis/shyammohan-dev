@@ -3,6 +3,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Download } from "lucide-react";
 
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/personal_portfolio" : "";
+
 interface ResumeModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -36,17 +38,17 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                         <div className="flex justify-between items-center p-4 md:p-6 border-b border-white/10 bg-white/5">
                             <h2 className="text-xl font-bold text-white flex items-center gap-2">
                                 <span className="w-2 h-8 bg-blue-500 rounded-full" />
-                                Resume Preview
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">Digital Resume</span>
                             </h2>
 
                             <div className="flex gap-3">
                                 <a
-                                    href="/resume.pdf"
+                                    href={`${BASE_PATH}/resume.pdf`}
                                     download
                                     className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-sm font-medium transition-colors"
                                 >
                                     <Download size={16} />
-                                    <span className="hidden sm:inline">Download</span>
+                                    <span className="hidden sm:inline">Download PDF</span>
                                 </a>
                                 <button
                                     onClick={onClose}

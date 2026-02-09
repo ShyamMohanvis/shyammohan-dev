@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import emailjs from '@emailjs/browser';
 
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/personal_portfolio" : "";
+
 export default function Contact() {
   const [formState, setFormState] = useState({
     name: "",
@@ -97,7 +99,7 @@ export default function Contact() {
             </div>
 
             <a
-              href="/resume.pdf"
+              href={`${BASE_PATH}/resume.pdf`}
               download
               className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-full font-bold hover:bg-gray-200 transition-colors transform hover:-translate-y-1"
             >
