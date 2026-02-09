@@ -1,26 +1,26 @@
-# Fawaz V - Personal Portfolio
+# Shyam Mohan Vishwakarma - Personal Portfolio
 
 A premium, interactive personal portfolio website built with modern web technologies to showcase my projects, technical skills, and professional journey.
 
 ## 🚀 Features
 
-- **Immersive Design:** Dark-themed, high-contrast aesthetic with ambient lighting and glassmorphism effects.
+- **Immersive Design:** Dark-themed, high-contrast aesthetic with ambient lighting, glassmorphism effects, and a custom "Liquid Glass" theme.
 - **Scrolly-telling Experience:** Smooth scroll animations and transition effects guided by user interaction.
 - **Interactive Projects Grid:** Bento-style grid layout with video previews and detailed modal views for each project.
 - **Dynamic Timeline:** Visual representation of my professional career and educational background.
-- **Testimonial Marquee:** Infinite scrolling marquee for client and colleague testimonials.
+- **Testimonial Marquee:** Infinite scrolling marquee for certifications and achievements.
 - **Responsive Layout:** Fully optimized for desktops, tablets, and mobile devices.
-- **Contact Integration:** Functional contact form integrated with Nodemailer for direct email communication.
+- **Contact Integration:** Functional contact form integrated with EmailJS.
 
 ## 🛠️ Tech Stack
 
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
 - **Language:** TypeScript
-- **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
+- **Styling:** [Tailwind CSS 3](https://tailwindcss.com/)
 - **Animations:** [Framer Motion](https://www.framer.com/motion/)
 - **3D Elements:** [Three.js](https://threejs.org/) & [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
-- **Icons:** Custom SVG & Lucide React
-- **Video:** [FFmpeg](https://ffmpeg.org/) (for optimization) & HTML5 Video
+- **Icons:** [Lucide React](https://lucide.dev/)
+- **Deployment:** GitHub Pages
 
 ## 📂 Project Structure
 
@@ -33,6 +33,7 @@ A premium, interactive personal portfolio website built with modern web technolo
 │   └── styles/          # Global styles and Tailwind configuration
 ├── public/              # Static assets (images, videos, fonts)
 ├── .env.local           # Environment variables (not committed)
+├── next.config.ts       # Next.js configuration
 └── package.json         # Project dependencies and scripts
 ```
 
@@ -47,8 +48,8 @@ A premium, interactive personal portfolio website built with modern web technolo
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/fawazv/personal_porfolio.git
-   cd personal_porfolio
+   git clone https://github.com/ShyamMohanvis/shyammohan-dev.git
+   cd shyammohan-dev
    ```
 
 2. Install dependencies:
@@ -59,10 +60,11 @@ A premium, interactive personal portfolio website built with modern web technolo
    ```
 
 3. Set up environment variables:
-   Create a `.env.local` file in the root directory and add the necessary variables for email services (if applicable):
+   Create a `.env.local` file in the root directory and add the necessary variables for EmailJS:
    ```env
-   EMAIL_USER=your_email@example.com
-   EMAIL_PASS=your_app_password
+   NEXT_PUBLIC_EMAILJS_SERVICE_ID=your_service_id
+   NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=your_template_id
+   NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_public_key
    ```
 
 4. Run the development server:
@@ -75,13 +77,13 @@ A premium, interactive personal portfolio website built with modern web technolo
 ## 📜 Scripts
 
 - `npm run dev`: Starts the development server.
-- `npm run build`: Builds the application for production.
+- `npm run build`: Builds the application for production (static export).
 - `npm start`: Runs the built production application.
 - `npm run lint`: Runs ESLint for code quality checks.
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/fawazv/personal_porfolio/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/ShyamMohanvis/shyammohan-dev/issues).
 
 ## 📄 License
 
