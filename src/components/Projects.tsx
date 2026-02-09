@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ExternalLink, Github, X, Zap } from "lucide-react";
 
 // Helper for GitHub Pages Base Path
-const BASE_PATH = process.env.NODE_ENV === "production" ? "/portfolio" : "";
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/shyammohan-dev" : "";
 
 // Project Data - Restored Original Structure
 const projects = [

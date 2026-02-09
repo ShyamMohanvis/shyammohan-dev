@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  basePath: '/portfolio',
-  assetPrefix: '/portfolio',
+  basePath: '/shyammohan-dev',
+  assetPrefix: '/shyammohan-dev',
 };
 
 export default nextConfig;
