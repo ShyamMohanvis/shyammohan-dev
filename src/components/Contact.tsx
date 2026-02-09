@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import emailjs from '@emailjs/browser';
 
-const BASE_PATH = process.env.NODE_ENV === "production" ? "/personal_portfolio" : "";
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/shyammohan.dev" : "";
 
 export default function Contact() {
   const [formState, setFormState] = useState({
@@ -24,6 +24,20 @@ export default function Contact() {
       const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '';
       const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '';
       const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '';
+
+      // Debug logging (remove after testing)
+      console.log('EmailJS Config Check:', {
+        hasServiceId: !!serviceId,
+        hasTemplateId: !!templateId,
+        hasPublicKey: !!publicKey,
+        serviceId: serviceId ? `${serviceId.substring(0, 8)}...` : 'MISSING',
+        templateId: templateId ? `${templateId.substring(0, 9)}...` : 'MISSING',
+        publicKey: publicKey ? `${publicKey.substring(0, 5)}...` : 'MISSING'
+      });
+
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error('EmailJS configuration is missing. Please check environment variables.');
+      }
 
       await emailjs.send(
         serviceId,
