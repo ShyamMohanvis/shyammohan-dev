@@ -50,7 +50,7 @@ const DOCK_ITEMS = [
   { id: "resume", icon: Icons.FileText, label: "Resume", href: "/resume.pdf", external: true },
 ];
 
-const BASE_PATH = process.env.NODE_ENV === "production" ? "/shyammohan.dev" : "";
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/portfolio" : "";
 
 export default function Dock() {
   const mouseX = useMotionValue(Infinity);

@@ -3,7 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Download } from "lucide-react";
 
-const BASE_PATH = process.env.NODE_ENV === "production" ? "/shyammohan.dev" : "";
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/portfolio" : "";
 
 interface ResumeModalProps {
     isOpen: boolean;

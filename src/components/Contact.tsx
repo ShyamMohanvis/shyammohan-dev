@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import emailjs from '@emailjs/browser';
 
-const BASE_PATH = process.env.NODE_ENV === "production" ? "/shyammohan.dev" : "";
+const BASE_PATH = process.env.NODE_ENV === "production" ? "/portfolio" : "";
 
 export default function Contact() {
   const [formState, setFormState] = useState({
