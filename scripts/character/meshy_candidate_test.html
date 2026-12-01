@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Candidate GLB test</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#b9bdc4}#info{position:fixed;left:8px;top:8px;font:12px monospace;color:#222;white-space:pre}</style>
+</head>
+<body>
+<div id="info">loading…</div>
+<script type="module">
+// Standalone viewer for the candidate character GLB, mirroring what src/scene/Character.jsx does (scale to 1.78 m by bounding box, soles on the ground,
+// mixer with the clip names the portfolio uses). Query: ?glb=<file in /models>&clip=Idle&t=0.25&cam=front|three_q|side|back|face|torso&yaw=0
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
+const q = new URLSearchParams(location.search);
+const file = q.get('glb') || 'shyam_final_candidate.glb';
+const clipName = q.get('clip') || 'Idle';
+const tNorm = parseFloat(q.get('t') || '0.25');
+const camName = q.get('cam') || 'front';
+const yaw = parseFloat(q.get('yaw') || '0');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9bdc4);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.1));
+const key = new THREE.DirectionalLight(0xfff3e6, 2.4); key.position.set(-2.5, 4, 3.5); scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.9); fill.position.set(3, 1.5, 2.5); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.4); rim.position.set(0, 3, -4); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0xcfd2d8, roughness: 0.95 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50);
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+loader.load('/models/' + file, (gltf) => {
+  const root = gltf.scene;
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3());
+  const scale = 1.78 / size.y;
+  const holder = new THREE.Group();
+  holder.scale.setScalar(scale);
+  holder.position.y = -box.min.y * scale;
+  holder.rotation.y = THREE.MathUtils.degToRad(yaw);
+  holder.add(root);
+  scene.add(holder);
+  const mixer = new THREE.AnimationMixer(root);
+  const clip = gltf.animations.find((c) => c.name === clipName) || gltf.animations[0];
+  const action = mixer.clipAction(clip); action.play();
+  mixer.setTime(tNorm * clip.duration);
+  root.updateMatrixWorld(true);
+  let tris = 0, skinned = 0; const bones = [];
+  root.traverse((o) => { if (o.isMesh) { tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (o.isSkinnedMesh) skinned++; o.frustumCulled = false; } if (o.isBone) bones.push(o.name); });
+  const views = { front: [0, 0.95, 4.2, 0, 0.95], three_q: [2.4, 0.95, 3.4, 0, 0.95], side: [4.2, 0.95, 0, 0, 0.95], back: [0, 0.95, -4.2, 0, 0.95], face: [0, 1.62, 1.1, 0, 1.62], torso: [1.3, 1.25, 2.3, 0, 1.2] };
+  const v = views[camName] || views.front;
+  cam.position.set(v[0], v[1], v[2]); cam.lookAt(0, v[4], 0);
+  renderer.render(scene, cam);
+  document.getElementById('info').textContent = `${file}  clip=${clip.name} (${gltf.animations.map((c) => c.name).join(', ')})\nbbox size ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)} -> scale ${scale.toFixed(3)}; triangles ${Math.round(tris)}; skinned meshes ${skinned}\nbones: ${bones.join(' ')}\ndraw calls ${renderer.info.render.calls}`;
+  window.__ready = { clips: gltf.animations.map((c) => c.name), tris: Math.round(tris), bones, size: size.toArray(), calls: renderer.info.render.calls };
+}, undefined, (e) => { document.getElementById('info').textContent = 'ERROR ' + e; window.__ready = { error: String(e) }; });
+</script>
+</body>
+</html>
