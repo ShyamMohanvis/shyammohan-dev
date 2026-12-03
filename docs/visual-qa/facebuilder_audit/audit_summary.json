@@ -1,0 +1,638 @@
+{
+  "cand_fb_raw": {
+    "status": "found",
+    "path": "assets/character/facebuilder/output/facebuilder_shyam_head.obj",
+    "name": "FaceBuilder Raw OBJ Export",
+    "file_size_mb": 2.46,
+    "objects": [
+      {
+        "name": "FBHead",
+        "vertices": 18024,
+        "polygons": 17978,
+        "materials": [
+          "FBTextureMat"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          1.854,
+          2.9096,
+          2.0893
+        ]
+      }
+    ],
+    "rendered": true
+  },
+  "cand_fb_blend": {
+    "status": "found",
+    "path": "assets/character/blender_source/PRESERVED/shyam_facebuilder_v01_neutral_best.blend",
+    "name": "FaceBuilder Preserved Neutral Best Blend",
+    "file_size_mb": 8.48,
+    "objects": [
+      {
+        "name": "Cube",
+        "vertices": 8,
+        "polygons": 6,
+        "materials": [
+          "Material"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "name": "FBHead",
+        "vertices": 18024,
+        "polygons": 17978,
+        "materials": [
+          "FBHead_preview_mat"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          1.854,
+          2.0893,
+          2.9096
+        ]
+      }
+    ],
+    "rendered": true
+  },
+  "cand_fb_hair_glasses": {
+    "status": "found",
+    "path": "assets/character/blender_source/shyam_human_v02b_hair_glasses.blend",
+    "name": "FaceBuilder + Eyes + Hair + Glasses Blend",
+    "file_size_mb": 10.97,
+    "objects": [
+      {
+        "name": "Bridge",
+        "vertices": 30,
+        "polygons": 20,
+        "materials": [
+          "frame_black"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.1269,
+          0.0596,
+          0.0509
+        ]
+      },
+      {
+        "name": "Caruncle_L",
+        "vertices": 114,
+        "polygons": 128,
+        "materials": [
+          "caruncle_mat.001"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.2187,
+          -0.842,
+          0.3005
+        ],
+        "dimensions": [
+          0.0282,
+          0.0226,
+          0.0381
+        ]
+      },
+      {
+        "name": "Caruncle_R",
+        "vertices": 114,
+        "polygons": 128,
+        "materials": [
+          "caruncle_mat"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          -0.2168,
+          -0.8443,
+          0.2974
+        ],
+        "dimensions": [
+          0.0282,
+          0.0226,
+          0.0381
+        ]
+      },
+      {
+        "name": "Cube",
+        "vertices": 8,
+        "polygons": 6,
+        "materials": [
+          "Material"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "name": "Eye_L",
+        "vertices": 1986,
+        "polygons": 2048,
+        "materials": [
+          "eye_mat_L"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.3015,
+          -0.7849,
+          0.3181
+        ],
+        "dimensions": [
+          0.2259,
+          0.2259,
+          0.2259
+        ]
+      },
+      {
+        "name": "Eye_L_cornea",
+        "vertices": 1106,
+        "polygons": 1152,
+        "materials": [
+          "cornea_mat_L"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.2988,
+          -0.8365,
+          0.3148
+        ],
+        "dimensions": [
+          0.1468,
+          0.1468,
+          0.1468
+        ]
+      },
+      {
+        "name": "Eye_R",
+        "vertices": 1986,
+        "polygons": 2048,
+        "materials": [
+          "eye_mat_R"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          -0.2984,
+          -0.785,
+          0.3137
+        ],
+        "dimensions": [
+          0.2259,
+          0.2259,
+          0.2259
+        ]
+      },
+      {
+        "name": "Eye_R_cornea",
+        "vertices": 1106,
+        "polygons": 1152,
+        "materials": [
+          "cornea_mat_R"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          -0.3011,
+          -0.8366,
+          0.3104
+        ],
+        "dimensions": [
+          0.1468,
+          0.1468,
+          0.1468
+        ]
+      },
+      {
+        "name": "FBHead",
+        "vertices": 17668,
+        "polygons": 17547,
+        "materials": [
+          "skin_shyam"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          1.854,
+          2.0893,
+          2.9096
+        ]
+      },
+      {
+        "name": "Lens_L",
+        "vertices": 64,
+        "polygons": 1,
+        "materials": [
+          "lens"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.5026,
+          0.0,
+          0.3285
+        ]
+      },
+      {
+        "name": "Lens_R",
+        "vertices": 64,
+        "polygons": 1,
+        "materials": [
+          "lens"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.5026,
+          0.0,
+          0.3285
+        ]
+      },
+      {
+        "name": "Rim_L",
+        "vertices": 384,
+        "polygons": 384,
+        "materials": [
+          "frame_black"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.5677,
+          0.0449,
+          0.4027
+        ]
+      },
+      {
+        "name": "Rim_R",
+        "vertices": 384,
+        "polygons": 384,
+        "materials": [
+          "frame_black"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.5677,
+          0.0449,
+          0.4027
+        ]
+      },
+      {
+        "name": "Temple_L",
+        "vertices": 50,
+        "polygons": 40,
+        "materials": [
+          "frame_black"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.256,
+          1.3832,
+          0.2287
+        ]
+      },
+      {
+        "name": "Temple_R",
+        "vertices": 50,
+        "polygons": 40,
+        "materials": [
+          "frame_black"
+        ],
+        "vertex_groups_count": 0,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.256,
+          1.341,
+          0.2287
+        ]
+      }
+    ],
+    "rendered": true
+  },
+  "cand_shyam_next_glb": {
+    "status": "found",
+    "path": "public/models/shyam_character_next.glb",
+    "name": "Shyam Character Next GLB",
+    "file_size_mb": 2.99,
+    "objects": [
+      {
+        "name": "Armature",
+        "type": "ARMATURE",
+        "bones_count": 163,
+        "bone_names": [
+          "root",
+          "pelvis.L",
+          "upperleg01.L",
+          "upperleg02.L",
+          "lowerleg01.L",
+          "lowerleg02.L",
+          "foot.L",
+          "toe1-1.L",
+          "toe1-2.L",
+          "toe2-1.L",
+          "toe2-2.L",
+          "toe2-3.L",
+          "toe3-1.L",
+          "toe3-2.L",
+          "toe3-3.L"
+        ]
+      },
+      {
+        "name": "Body",
+        "vertices": 10142,
+        "polygons": 18340,
+        "materials": [
+          "skin_body_web"
+        ],
+        "vertex_groups_count": 163,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          1.0404,
+          0.4587,
+          1.9909
+        ]
+      },
+      {
+        "name": "Eyes",
+        "vertices": 4200,
+        "polygons": 8384,
+        "materials": [
+          "eye_web",
+          "caruncle_web.001"
+        ],
+        "vertex_groups_count": 163,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.0842,
+          0.0255,
+          0.0239
+        ]
+      },
+      {
+        "name": "FBHead_mesh",
+        "vertices": 17740,
+        "polygons": 35092,
+        "materials": [
+          "skin_head_web"
+        ],
+        "vertex_groups_count": 163,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.1985,
+          0.2267,
+          0.2938
+        ]
+      },
+      {
+        "name": "Glasses",
+        "vertices": 2562,
+        "polygons": 4932,
+        "materials": [
+          "frame_black",
+          "lens_web"
+        ],
+        "vertex_groups_count": 163,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.1751,
+          0.1518,
+          0.0518
+        ]
+      },
+      {
+        "name": "HairMesh",
+        "vertices": 62440,
+        "polygons": 56196,
+        "materials": [
+          "hair_web"
+        ],
+        "vertex_groups_count": 163,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.2201,
+          0.239,
+          0.2257
+        ]
+      },
+      {
+        "name": "Icosphere",
+        "vertices": 42,
+        "polygons": 80,
+        "materials": [],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          1.9021,
+          2.0,
+          2.0
+        ]
+      },
+      {
+        "name": "Outfit",
+        "vertices": 26615,
+        "polygons": 49779,
+        "materials": [
+          "leather_black",
+          "blazer_slate",
+          "shirt_lightblue",
+          "trousers_black",
+          "button_black",
+          "lapel_pin",
+          "sole_brown",
+          "steel_silver",
+          "watch_dial",
+          "watch_glass"
+        ],
+        "vertex_groups_count": 163,
+        "has_uv": false,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.8968,
+          0.4942,
+          1.8808
+        ]
+      }
+    ],
+    "rendered": true
+  },
+  "cand_grab3d_businessman": {
+    "status": "found",
+    "path": "public/models/grab3d_businessman_rigged.glb",
+    "name": "Grab3D Businessman Rigged GLB (Target Body)",
+    "file_size_mb": 12.06,
+    "objects": [
+      {
+        "name": "Armature",
+        "type": "ARMATURE",
+        "bones_count": 24,
+        "bone_names": [
+          "Hips",
+          "LeftUpLeg",
+          "LeftLeg",
+          "LeftFoot",
+          "LeftToeBase",
+          "RightUpLeg",
+          "RightLeg",
+          "RightFoot",
+          "RightToeBase",
+          "Spine02",
+          "Spine01",
+          "Spine",
+          "LeftShoulder",
+          "LeftArm",
+          "LeftForeArm"
+        ]
+      },
+      {
+        "name": "char1",
+        "vertices": 167484,
+        "polygons": 233099,
+        "materials": [
+          "Material_1"
+        ],
+        "vertex_groups_count": 24,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          0.8438,
+          0.3538,
+          1.8
+        ]
+      },
+      {
+        "name": "Icosphere",
+        "vertices": 42,
+        "polygons": 80,
+        "materials": [],
+        "vertex_groups_count": 0,
+        "has_uv": true,
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dimensions": [
+          1.9021,
+          2.0,
+          2.0
+        ]
+      }
+    ],
+    "rendered": true
+  }
+}

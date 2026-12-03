@@ -1,83 +1,81 @@
-name: Deploy to GitHub Pages
+name: Portfolio release
 
 on:
+  pull_request:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: portfolio-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  SITE_URL: https://shyammohanvis.github.io/shyammohan-dev/
+
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-    env:
-      NEXT_PUBLIC_EMAILJS_SERVICE_ID: ${{ secrets.NEXT_PUBLIC_EMAILJS_SERVICE_ID }}
-      NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ${{ secrets.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID }}
-      NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Detect package manager
-        id: detect-package-manager
-        run: |
-          if [ -f "${{ github.workspace }}/yarn.lock" ]; then
-            echo "manager=yarn" >> $GITHUB_OUTPUT
-            echo "command=install" >> $GITHUB_OUTPUT
-            echo "runner=yarn" >> $GITHUB_OUTPUT
-            exit 0
-          elif [ -f "${{ github.workspace }}/package.json" ]; then
-            echo "manager=npm" >> $GITHUB_OUTPUT
-            echo "command=ci" >> $GITHUB_OUTPUT
-            echo "runner=npx --no-install" >> $GITHUB_OUTPUT
-            exit 0
-          else
-            echo "Unable to determine package manager"
-            exit 1
-          fi
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: "20"
-          cache: ${{ steps.detect-package-manager.outputs.manager }}
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
-          static_site_generator: next
-      - name: Restore cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            .next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json', '**/yarn.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json', '**/yarn.lock') }}-
-      - name: Install dependencies
-        run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
-      - name: Build with Next.js
-        run: ${{ steps.detect-package-manager.outputs.runner }} next build
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=moderate
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm run build
         env:
-          NEXT_PUBLIC_EMAILJS_SERVICE_ID: ${{ secrets.NEXT_PUBLIC_EMAILJS_SERVICE_ID }}
-          NEXT_PUBLIC_EMAILJS_TEMPLATE_ID: ${{ secrets.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID }}
-          NEXT_PUBLIC_EMAILJS_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY }}
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          VITE_EMAILJS_SERVICE_ID: ${{ github.ref == 'refs/heads/main' && secrets.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '' }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ github.ref == 'refs/heads/main' && secrets.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '' }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ github.ref == 'refs/heads/main' && secrets.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '' }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          path: ./out
+          name: browser-failure
+          path: test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
 
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - name: Deploy the verified build
+        id: pages
         uses: actions/deploy-pages@v4
+      - name: Verify the public release
+        shell: bash
+        run: |
+          for attempt in {1..18}; do
+            revision=$(curl -fsS --max-time 12 "${SITE_URL}build-revision.txt?rev=${GITHUB_SHA}" || true)
+            if [[ "$revision" == "$GITHUB_SHA" ]]; then break; fi
+            sleep 5
+          done
+          [[ "$revision" == "$GITHUB_SHA" ]]
+          curl -fsS "${SITE_URL}" | grep -F "rel=\"canonical\" href=\"${SITE_URL}\""
+          for route in lite credits projects/medibridge projects/civic projects/digimarg projects/namaste; do
+            curl -fsS "${SITE_URL}${route}/" | grep -F "rel=\"canonical\" href=\"${SITE_URL}${route}/\""
+          done
+          for asset in robots.txt sitemap.xml resume.pdf og.png models/shyam_hero.glb models/shyam_hero_mobile.glb models/sand3d/snake-plant.glb models/sand3d/street-bench.glb; do
+            curl -fsS --max-time 20 -o /dev/null "${SITE_URL}${asset}"
+          done

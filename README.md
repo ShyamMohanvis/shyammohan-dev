@@ -1,90 +1,58 @@
-# Shyam Mohan Vishwakarma - Personal Portfolio
+# SHYAM — interactive 3D portfolio
 
-A premium, interactive personal portfolio website built with modern web technologies to showcase my projects, technical skills, and professional journey.
+A cinematic, scroll-driven 3D story of **Shyam Mohan Vishwakarma**: full-stack developer and B.Tech CSE (AI & ML) undergraduate at NIET, Greater Noida (2027).
 
-## 🚀 Features
+Scroll to walk a stylised character through seven connected scenes. In each project scene the character stops, the set plays the project's story, and a card walks through **Problem → Frustration → Solution → Workflow → Architecture → Result**, tagging every step as *Built*, *Demo data* or *Documented*.
 
-- **Immersive Design:** Dark-themed, high-contrast aesthetic with ambient lighting, glassmorphism effects, and a custom "Liquid Glass" theme.
-- **Scrolly-telling Experience:** Smooth scroll animations and transition effects guided by user interaction.
-- **Interactive Projects Grid:** Bento-style grid layout with video previews and detailed modal views for each project.
-- **Dynamic Timeline:** Visual representation of my professional career and educational background.
-- **Testimonial Marquee:** Infinite scrolling marquee for certifications and achievements.
-- **Responsive Layout:** Fully optimized for desktops, tablets, and mobile devices.
-- **Contact Integration:** Functional contact form integrated with EmailJS.
+| Scene | Set | What happens |
+| --- | --- | --- |
+| 01 Arrival | Rooftop at blue hour | Cinematic dolly-in, wave, **Enter my world**; skills, education and journey objects |
+| 02 Achievement | Awards auditorium | Spotlight, trophy rises, confetti, **Second Runner-Up · Global AI Summit Hackathon · 1000+ teams**, link to Civic Lens AI |
+| 03 Healthcare | Clinic | **AI MediBridge**: scattered records → upload → OCR → seven-stage reasoning → 16-section cited report → generic medicine prices → four portals |
+| 04 Civic city | Street at dusk | **Civic Lens AI**: pothole → fragmented channels → photo → classification → duplicate check → routing → field worker → proof → status |
+| 05 Transport | Bus terminal | **DigiMARG**: no information → live map → bus → ETA → seats → conductor → manager → Green Points (all marked demo data) |
+| 06 Hospitality | Hotel lobby | **NamasteStay**: browse → sign up → list with photos → review → owner-only edit (no AI, none claimed) |
+| 07 Final | Penthouse | Résumé, GitHub, LinkedIn, LeetCode, email, contact form |
 
-## 🛠️ Tech Stack
+Every project also has a full **Case file** panel and a **Skip** button, and a **Lite version** gives the same content as plain HTML.
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
-- **Language:** TypeScript
-- **Styling:** [Tailwind CSS 3](https://tailwindcss.com/)
-- **Animations:** [Framer Motion](https://www.framer.com/motion/)
-- **3D Elements:** [Three.js](https://threejs.org/) & [React Three Fiber](https://docs.pmnd.rs/react-three-fiber)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Deployment:** GitHub Pages
+## Stack
 
-## 📂 Project Structure
+React 19 · Vite · Three.js · React Three Fiber v9 · Drei · GSAP + ScrollTrigger + `@gsap/react` · plain CSS · Vercel.
 
+## How it works
+
+- **One controller.** `ScrollTrigger` is the only thing that reads scroll. It writes `story.target`; `src/scene/Director.jsx` damps it into `story.progress` and derives character position, heading, speed, scene, the scene's *sequence* progress (`story.seq`), scripted gestures and the story-card step. Scrolling backwards plays everything in reverse.
+- **Stand and walk.** `src/lib/world.js` maps progress to a path with flat stretches. While the visitor scrolls through a flat stretch the character holds still and the set plays; between them he walks.
+- **Authored camera.** `src/scene/shots.js` holds absolute camera keys and per-scene character beats (point, present, celebrate, wave).
+- **Sets** (`src/scene/sets/`) are procedural: PBR materials, canvas-painted signage and screens, instanced seats and confetti, procedural reflections. Props read `story.seq` and are pure functions of it.
+- **Character.** The Grab3D Businessman rig uses compressed geometry and textures. Idle, walk and run blend by travel speed, with acceleration and turning influencing posture. The lead can wave, point, celebrate, look and nod using procedural bone aiming (`src/scene/Character.jsx`).
+- **Performance.** Chapters load near the visitor, a fixed light pool follows the character, and the renderer uses high, balanced desktop, or mobile profiles. Lite loads readable HTML without the 3D runtime.
+- **Fallbacks.** No WebGL 2, a lost context, a scene error or `prefers-reduced-motion` show the HTML portfolio. Open it directly with `?view=lite`.
+
+See [docs/REDESIGN_AND_PERFORMANCE.md](docs/REDESIGN_AND_PERFORMANCE.md) for the review and audit, and [docs/ASSETS.md](docs/ASSETS.md) for licences and content provenance.
+
+## Run it
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+npm run preview    # serve the production build
+npm test           # world and team unit tests
+npm run lint
+npx playwright install chromium
+npm run test:browser  # build first
 ```
-├── src/
-│   ├── app/             # Application routes (Next.js App Router)
-│   ├── components/      # Reusable UI components (Hero, Projects, Skills, etc.)
-│   ├── hooks/           # Custom React hooks
-│   ├── lib/             # Utility functions and shared logic
-│   └── styles/          # Global styles and Tailwind configuration
-├── public/              # Static assets (images, videos, fonts)
-├── .env.local           # Environment variables (not committed)
-├── next.config.ts       # Next.js configuration
-└── package.json         # Project dependencies and scripts
-```
 
-## 🏁 Getting Started
+### Contact form
 
-### Prerequisites
+Works without configuration: it opens the visitor's email client with the message prefilled. To send through EmailJS, copy `.env.example` to `.env.local` and fill the three `VITE_EMAILJS_*` values (public client keys).
 
-- Node.js (v18 or higher)
-- npm, yarn, or pnpm
+## Production
 
-### Installation
+GitHub Pages serves the portfolio. The release workflow verifies the build before publishing from `main`. The build generates static HTML for the project, Lite, and credits routes, along with canonical URLs, social metadata, a sitemap, and robots.txt. [Release and rollback instructions](docs/PRODUCTION_RECOVERY.md)
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/ShyamMohanvis/shyammohan-dev.git
-   cd shyammohan-dev
-   ```
+## Content
 
-2. Install dependencies:
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. Set up environment variables:
-   Create a `.env.local` file in the root directory and add the necessary variables for EmailJS:
-   ```env
-   NEXT_PUBLIC_EMAILJS_SERVICE_ID=your_service_id
-   NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=your_template_id
-   NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_public_key
-   ```
-
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
-
-5. Open [http://localhost:3000](http://localhost:3000) to view the portfolio.
-
-## 📜 Scripts
-
-- `npm run dev`: Starts the development server.
-- `npm run build`: Builds the application for production (static export).
-- `npm start`: Runs the built production application.
-- `npm run lint`: Runs ESLint for code quality checks.
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/ShyamMohanvis/shyammohan-dev/issues).
-
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
+Copy lives in `src/data/content.js`, `src/data/projects.js` and `src/data/stories.js`. To add a project, append to `PROJECTS`, add a story to `STORIES`, and build a set in `src/scene/sets/`.
