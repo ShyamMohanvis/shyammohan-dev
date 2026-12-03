@@ -28,8 +28,10 @@ The release maps the existing EmailJS settings into the Vite client build. Local
 | Default desktop hero | 12,649,300 bytes, 233,099 triangles | 1,402,660 bytes, 76,920 triangles |
 | Default mobile hero | 12,649,300 bytes, 233,099 triangles | 929,168 bytes, 41,957 triangles |
 | Largest minified JavaScript chunk | 1,291.65 kB | 917.21 kB |
+| Model bytes requested before entry | 14,767,512 | 1,121,084 |
+| Loader dismissal in the matched software run | 6.04 s | 4.66 s |
 
-Avatar sizes are file bytes and triangle counts come from the GLBs. Load times and frame pacing measured with software WebGL should be used as comparative lab observations. Physical mobile and integrated graphics remain separate performance checks.
+Avatar sizes are file bytes and triangle counts come from the GLBs. The browser sample used a cold local preview, Chrome software WebGL, a forced mobile graphics profile, and a viewport of 850 × 520. The baseline loader could dismiss before geometry was ready, so dismissal times capture visitor-visible behavior under different readiness rules. Physical mobile and integrated graphics remain separate performance checks.
 
 ## Rollback
 

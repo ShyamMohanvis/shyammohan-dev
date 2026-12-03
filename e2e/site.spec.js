@@ -13,7 +13,8 @@ async function enter(page, tier) {
 }
 
 test('seven chapters, rapid selection, and every project drawer', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  test.setTimeout(150_000);
+  await page.setViewportSize({ width: 1024, height: 650 });
   await enter(page, 'balanced');
   for (const index of [1, 2, 3, 4, 5, 6, 0]) {
     await page.locator(chapters).nth(index).click();

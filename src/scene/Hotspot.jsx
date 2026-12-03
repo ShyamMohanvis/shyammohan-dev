@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { Vector3 } from 'three';
@@ -17,7 +17,12 @@ export default function Hotspot({
   const button = useRef();
   const hovered = useRef(false);
 
+  useEffect(() => () => {
+    if (hovered.current) document.body.style.cursor = '';
+  }, []);
+
   const activate = (e) => {
+    if (!story.entered) return;
     e?.stopPropagation?.();
     body.current.getWorldPosition(wp);
     wp.y += hitY;
@@ -31,10 +36,12 @@ export default function Hotspot({
     if (button.current) {
       group.current.getWorldPosition(wp);
       const d = wp.distanceTo(story.pos);
-      const o = 1 - smoothstep(16, 30, d);
+      const o = story.entered ? 1 - smoothstep(16, 30, d) : 0;
+      const interactive = o > 0.3;
       button.current.style.opacity = o.toFixed(2);
-      button.current.style.pointerEvents = o > 0.3 ? 'auto' : 'none';
-      button.current.tabIndex = o > 0.3 ? 0 : -1;
+      button.current.style.pointerEvents = interactive ? 'auto' : 'none';
+      button.current.tabIndex = interactive ? 0 : -1;
+      button.current.inert = !interactive;
     }
   });
 
@@ -60,7 +67,7 @@ export default function Hotspot({
         </mesh>
       </group>
       <Html position={[0, labelY, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-        <button ref={button} type="button" className={`tag${hint ? ' tag--hint' : ''}`} onClick={activate}>
+        <button ref={button} type="button" inert tabIndex={-1} style={{ opacity: 0, pointerEvents: 'none' }} className={`tag${hint ? ' tag--hint' : ''}`} onClick={activate}>
           <span className="tag__dot" aria-hidden="true" />
           {label}
         </button>
