@@ -26,37 +26,32 @@ React 19 · Vite · Three.js · React Three Fiber v9 · Drei · GSAP + ScrollTri
 - **Stand and walk.** `src/lib/world.js` maps progress to a path with flat stretches. While the visitor scrolls through a flat stretch the character holds still and the set plays; between them he walks.
 - **Authored camera.** `src/scene/shots.js` holds absolute camera keys and per-scene character beats (point, present, celebrate, wave).
 - **Sets** (`src/scene/sets/`) are procedural: PBR materials, canvas-painted signage and screens, instanced seats and confetti, procedural reflections. Props read `story.seq` and are pure functions of it.
-- **Character.** Quaternius "Hoodie Character" (CC0). Idle, walk, run, wave and present are blended clips; pointing, celebrating, looking and nodding are procedural bone aiming (`src/scene/Character.jsx`).
-- **Performance.** Sets mount about one scene ahead and unmount behind, a fixed pool of point lights follows the character, DPR adapts, and phones get a low tier.
-- **Fallbacks.** No WebGL, a lost context, a crash or `prefers-reduced-motion` show an accessible HTML version.
+- **Character.** The Grab3D Businessman rig uses compressed geometry and textures. Idle, walk and run blend by travel speed, with acceleration and turning influencing posture. The lead can wave, point, celebrate, look and nod using procedural bone aiming (`src/scene/Character.jsx`).
+- **Performance.** Chapters load near the visitor, a fixed light pool follows the character, and the renderer uses high, balanced desktop, or mobile profiles. Lite loads readable HTML without the 3D runtime.
+- **Fallbacks.** No WebGL 2, a lost context, a scene error or `prefers-reduced-motion` show the HTML portfolio. Open it directly with `?view=lite`.
 
 See [docs/REDESIGN_AND_PERFORMANCE.md](docs/REDESIGN_AND_PERFORMANCE.md) for the review and audit, and [docs/ASSETS.md](docs/ASSETS.md) for licences and content provenance.
 
 ## Run it
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173
 npm run build      # production build in dist/
 npm run preview    # serve the production build
-npm test           # unit tests (the achievement team data and formation)
+npm test           # world and team unit tests
+npm run lint
+npx playwright install chromium
+npm run test:browser  # build first
 ```
 
 ### Contact form
 
 Works without configuration: it opens the visitor's email client with the message prefilled. To send through EmailJS, copy `.env.example` to `.env.local` and fill the three `VITE_EMAILJS_*` values (public client keys).
 
-## Deploy to Vercel
+## Production
 
-`vercel.json` is configured (Vite framework, `dist` output, SPA rewrite, cache and security headers).
-
-```bash
-npm i -g vercel
-vercel login
-vercel --prod
-```
-
-The canonical URL and Open Graph tags are filled in at build time from `VERCEL_PROJECT_PRODUCTION_URL` (override with `SITE_URL`).
+GitHub Pages serves the portfolio. The release workflow verifies the build before publishing from `main`. The build generates static HTML for the project, Lite, and credits routes, along with canonical URLs, social metadata, a sitemap, and robots.txt. [Release and rollback instructions](docs/PRODUCTION_RECOVERY.md)
 
 ## Content
 

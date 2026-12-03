@@ -132,7 +132,6 @@ export const PROJECTS = [
       { src: shot('namaste-4.webp'), caption: 'Reviews' },
     ],
     github: 'https://github.com/ShyamMohanvis/NamasteStay',
-    live: 'https://namastestay-qyfp.onrender.com',
   },
 ];
 

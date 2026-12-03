@@ -125,10 +125,11 @@ export function shiftWithin(base, minShift, maxShift) {
   return minShift > maxShift ? minShift : clamp(base, minShift, maxShift);
 }
 
-// The auditorium stage is the only place the floor is not at y = 0.
 export const STAGE_Y = 0.9;
 export function groundY(x, z) {
-  return STAGE_Y * smoothstep(-91, -94, z) * (1 - smoothstep(-121, -123, z));
+  const deck = Math.abs(x) < 2.9 ? 0.06 * smoothstep(-54, -51, z) : 0;
+  const stage = STAGE_Y * clamp((-90 - z) / 4, 0, 1) * clamp((z + 124) / 3, 0, 1);
+  return deck + stage;
 }
 
 // ---- Atmosphere palettes ------------------------------------------------------

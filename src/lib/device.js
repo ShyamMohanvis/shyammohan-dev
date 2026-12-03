@@ -1,7 +1,9 @@
 export function hasWebGL() {
   try {
     const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+    const context = c.getContext('webgl2');
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(context);
   } catch {
     return false;
   }
@@ -9,14 +11,15 @@ export function hasWebGL() {
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// 'low' on phones and small tablets: no shadows, fewer instances, dpr 1.
 export function detectTier() {
   if (typeof window === 'undefined') return 'high';
-  // `?tier=high|low` forces a quality tier (QA of both render paths on any machine).
+  // A query override makes each profile testable on the same machine.
   const forced = typeof window.location !== 'undefined' ? new URLSearchParams(window.location.search).get('tier') : null;
-  if (forced === 'high' || forced === 'low') return forced;
+  if (['high', 'balanced', 'low'].includes(forced)) return forced;
   const coarse = typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)').matches : false;
   const small = typeof window.innerWidth === 'number' ? window.innerWidth < 820 : false;
-  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 4 : 4;
-  return coarse || small || cores <= 2 ? 'low' : 'high';
+  if (coarse || small) return 'low';
+  const cores = navigator.hardwareConcurrency || 4;
+  const memory = navigator.deviceMemory || 8;
+  return cores <= 4 || memory <= 4 ? 'balanced' : 'high';
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { closePanel, openPanel, useUI } from '../lib/store';
+import { closePanel, openPanel, story, useUI } from '../lib/store';
 import { LINKS, MILESTONES, PROJECTS, SKILLS } from '../data/content';
 import { ACHIEVEMENT as AWARD } from '../data/stories';
+import { projectUrl } from '../lib/routes';
 
 function Links({ github, live }) {
   return (
@@ -62,6 +63,7 @@ function ProjectBody({ p }) {
       <h3>Scope</h3>
       <ul>{p.contribution.map((a) => <li key={a}>{a}</li>)}</ul>
       {p.caveat && <p className="panel__caveat">{p.caveat}</p>}
+      <a href={projectUrl(p.id)}>Open shareable case file</a>
       <Links github={p.github} live={p.live} />
     </>
   );
@@ -183,12 +185,14 @@ export default function Panel() {
   // focus while it is still hidden.
   useEffect(() => {
     if (!isOpen) return undefined;
-    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    const opener = story.panelOpener;
     return () => {
       if (!opener) return;
       setTimeout(() => {
         const free = !document.activeElement || document.activeElement === document.body;
-        if (free && opener.isConnected && !opener.disabled) opener.focus({ preventScroll: true });
+        if (free && opener instanceof HTMLElement && opener.isConnected && !opener.matches(':disabled')) {
+          opener.focus({ preventScroll: true });
+        }
       }, 80);
     };
   }, [isOpen]);

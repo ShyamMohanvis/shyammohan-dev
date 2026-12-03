@@ -5,9 +5,9 @@ import { AdditiveBlending, CanvasTexture, Color, DoubleSide, ExtrudeGeometry, La
 import { B, canvasTex, useDispose } from '../kit';
 import Hotspot from '../Hotspot';
 import Crew from '../Crew';
+import SandProp from '../SandProp';
 import { GlowLight } from '../lights';
 import { story } from '../../lib/store';
-import { ACHIEVEMENT } from '../../data/stories';
 import { clamp, lerp, mulberry32, smoothstep } from '../../lib/world';
 
 export const ACHIEVEMENT_PANEL = { id: 'achievement', type: 'achievement' };
@@ -476,19 +476,23 @@ export default function Auditorium() {
       <Seats />
 
       {/* stage: polished floor that mirrors the trophy */}
-      <B p={[0, 0.45, -106]} s={[34, 0.9, 32]} c="#26222c" r={0.42} m={0.08} surf="stage" tile={3} />
-      <mesh position={[0, 0.904, -106]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[33.8, 31.8]} />
+      <B p={[0, 0.45, -107.5]} s={[34, 0.9, 27]} c="#26222c" r={0.42} m={0.08} surf="stage" tile={3} />
+      {[-1, 1].map((side) => (
+        <SandProp key={side} name="snake-plant" position={[side * 10.8, 0.9, -103]} rotation={[0, side * 0.4, 0]} />
+      ))}
+      <mesh position={[0, 0.904, -107.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[33.8, 26.8]} />
         {high ? (
           <MeshReflectorMaterial blur={[0, 0]} resolution={256} mixBlur={0} mixStrength={0.35} mirror={0.35} depthScale={0} minDepthThreshold={0.9} color="#17151d" metalness={0.05} roughness={0.85} />
         ) : (
           <meshStandardMaterial color="#17151d" roughness={0.7} metalness={0.05} />
         )}
       </mesh>
-      {[0, 1, 2].map((i) => (
-        <B key={i} p={[0, 0.15 + i * 0.3, -90.6 + i * 0.5]} s={[6, 0.3, 1.2]} c="#2a2530" r={0.4} />
+      <B p={[0, 0.39, -92]} s={[5.8, 0.12, Math.hypot(4, 0.9)]} rot={[Math.atan2(0.9, 4), 0, 0]} c="#393240" r={0.55} surf="stage" />
+      <B p={[0, 0.39, -122.5]} s={[3.6, 0.12, Math.hypot(3, 0.9)]} rot={[-Math.atan2(0.9, 3), 0, 0]} c="#393240" r={0.55} surf="stage" />
+      {[-1, 1].map((side) => (
+        <B key={side} p={[side * 9.95, 0.92, -94]} s={[14.1, 0.04, 0.12]} c="#d7a457" e="#ffcf8a" ei={0.22} />
       ))}
-      <B p={[0, 0.92, -90]} s={[34, 0.04, 0.12]} c="#e8b64a" e="#e8b64a" ei={0.3} />
 
       {/* backdrop with a central exit */}
       {[-1, 1].map((s) => (

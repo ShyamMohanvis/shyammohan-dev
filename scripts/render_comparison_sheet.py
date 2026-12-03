@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
-glb_path = os.path.abspath('public/models/shyam_meshy_candidate.glb')
+glb_path = os.path.abspath('public/models/shyam_final_candidate.glb')
 print("Importing Meshy:", glb_path)
 bpy.ops.import_scene.gltf(filepath=glb_path)
 

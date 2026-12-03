@@ -1,8 +1,9 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CanvasTexture, DoubleSide, Object3D, SRGBColorSpace } from 'three';
+import { CanvasTexture, Object3D, SRGBColorSpace } from 'three';
 import { B, Plant, Sign, canvasTex, roundRect, useDispose } from '../kit';
 import Npc from '../Npc';
+import SandProp from '../SandProp';
 import { GlowLight } from '../lights';
 import { story } from '../../lib/store';
 import { REPORT_SECTIONS } from '../../data/stories';
@@ -364,7 +365,7 @@ export default function Clinic() {
           <boxGeometry args={[0.85, 0.02, 0.04]} />
           <meshStandardMaterial color="#9fe3ff" emissive="#38bdf8" emissiveIntensity={0.6} />
         </mesh>
-        <Sign text="OCR INGESTION" sub="TESSERACT + GEMINI VISION FALLBACK" w={0.95} h={0.38} p={[0, 1.62, 0.39]} size={0.46} font="system-ui, sans-serif" bg="#08171f" color="#e9f8fc" accent="#38bdf8" />
+        <Sign text="OCR INGESTION" sub="TESSERACT + GEMINI VISION FALLBACK" w={0.95} h={0.38} p={[0, 1.62, 0.42]} size={0.46} font="system-ui, sans-serif" bg="#08171f" color="#e9f8fc" accent="#38bdf8" />
       </group>
 
       {/* Patient Waiting */}
@@ -379,6 +380,7 @@ export default function Clinic() {
       <Plant p={[14, 0, -146]} s={1.6} c="#3a7550" />
       <Plant p={[-14, 0, -195]} s={1.5} c="#3a7550" />
       <Plant p={[14, 0, -192]} s={1.6} c="#3a7550" />
+      <SandProp name="snake-plant" position={[-5.9, 0, -155.5]} />
 
       {/* Corridor Signage */}
       <Sign text="Clinical Intelligence Hub" sub="FOLLOW THE ILLUMINATED BLUE WAYFINDING LINE" w={6.2} h={0.95} p={[10, 4.6, -154]} rot={[0, -Math.PI / 2 + 0.05, 0]} size={0.34} font="system-ui, sans-serif" bg="#0c1e28" color="#e9f8fc" accent="#38bdf8" />

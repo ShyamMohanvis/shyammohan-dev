@@ -13,7 +13,6 @@ const anchors = new Set();
 export function GlowLight({ position, color = '#ffb86b', intensity = 8, distance = 14, flicker = 0 }) {
   const anchor = useMemo(
     () => ({ pos: new Vector3(...position), color: new Color(color), intensity, distance, flicker }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
   useEffect(() => {

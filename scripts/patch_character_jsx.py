@@ -4,14 +4,14 @@ with open('src/scene/Character.jsx', 'r', encoding='utf-8') as f:
 # 1. Update AVATAR_FILES and AVATAR_URL
 target_avatar = """const avatarParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('avatar') : null;
 const AVATAR_FILES = { next: 'shyam_character_next', v2: 'shyam_character_v2', final: 'shyam_final_candidate' };
-export const AVATAR_URL = `${import.meta.env.BASE_URL}models/${AVATAR_FILES[avatarParam] || 'shyam_meshy_candidate'}.glb`;"""
+export const AVATAR_URL = `${import.meta.env.BASE_URL}models/${AVATAR_FILES[avatarParam] || 'shyam_final_candidate'}.glb`;"""
 
 replacement_avatar = """const avatarParam = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('avatar') : null;
 const AVATAR_FILES = {
   next: 'shyam_character_next',
   v2: 'shyam_character_v2',
   final: 'shyam_final_candidate',
-  meshy: 'shyam_meshy_candidate',
+  meshy: 'shyam_final_candidate',
   grab3d: 'grab3d_businessman_rigged',
 };
 export const AVATAR_URL = `${import.meta.env.BASE_URL}models/${AVATAR_FILES[avatarParam] || 'grab3d_businessman_rigged'}.glb`;"""

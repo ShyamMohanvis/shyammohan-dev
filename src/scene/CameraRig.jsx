@@ -55,12 +55,12 @@ export default function CameraRig() {
   );
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.25);
     const cam = state.camera;
     sample(story.progress, s);
 
     // Cinematic dolly-in before the visitor enters.
-    if (!story.entered || story.intro < 1) {
+    if (!story.entered || (story.scene === 0 && story.intro < 1)) {
       const t = ease(story.intro);
       s.pos.set(lerp(INTRO_START.pos[0], s.pos.x, t), lerp(INTRO_START.pos[1], s.pos.y, t), lerp(INTRO_START.pos[2], s.pos.z, t));
       s.look.set(lerp(INTRO_START.look[0], s.look.x, t), lerp(INTRO_START.look[1], s.look.y, t), lerp(INTRO_START.look[2], s.look.z, t));
@@ -116,10 +116,11 @@ export default function CameraRig() {
     const wide = aspect > 1.3 && state.size.width > 900;
     const cardShift = short && state.size.width >= 520 ? 0.18 : wide ? 0.09 : 0;
     const inProject = story.entered && story.scene >= 2 && story.scene <= 5;
-    let wantShift = inProject ? cardShift : 0;
+    let wantShift = inProject ? cardShift : !story.entered && aspect >= 1.15 ? -0.22 : 0;
 
     const sideCard = state.size.width > 820 || (short && state.size.width >= 520);
-    let wantShiftY = story.entered && story.scene === 1 ? (short ? -0.05 : -0.03) : 0;
+    let wantShiftY = !story.entered && aspect < 0.85 ? 0.19
+      : story.entered && story.scene === 1 ? (short ? -0.05 : -0.03) : 0;
     let minShift = -1;
     let minShiftY = -1;
     if (inProject) {
@@ -159,7 +160,7 @@ export default function CameraRig() {
         }
       }
     }
-    const guarded = inProject ? 7 : 3;
+    const guarded = story.snapCam ? 1000 : inProject ? 7 : 3;
     s.shift = Math.max(damp(s.shift || 0, wantShift, guarded, dt), minShift);
     s.shiftY = Math.max(damp(s.shiftY || 0, wantShiftY, guarded, dt), minShiftY);
     if (Math.abs(s.shift) > 0.0005 || Math.abs(s.shiftY) > 0.0005 || s.shiftOn) {
@@ -170,7 +171,7 @@ export default function CameraRig() {
       if (!s.shiftOn) cam.clearViewOffset();
     }
 
-    const fov = damp(cam.fov, s.fov - story.focusW * 3.5, 4, dt);
+    const fov = damp(cam.fov, s.fov - story.focusW * 3.5, story.snapCam ? 1000 : 4, dt);
     if (Math.abs(fov - cam.fov) > 0.01) {
       cam.fov = fov;
       cam.updateProjectionMatrix();

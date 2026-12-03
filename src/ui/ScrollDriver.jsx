@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGSAP } from '@gsap/react';
-import { gsap, ScrollTrigger, setScrollLocked } from '../lib/scroll';
+import { maxScroll, ScrollTrigger, setScrollLocked } from '../lib/scroll';
 import { closePanel, story, useUI } from '../lib/store';
 
 // Owns the page's scroll height and turns scroll position into
@@ -11,12 +11,22 @@ export default function ScrollDriver() {
 
   useGSAP(
     () => {
+      let scrollRange = maxScroll();
       const trigger = ScrollTrigger.create({
         trigger: scroller.current,
         start: 'top top',
         end: 'bottom bottom',
         onUpdate: (self) => {
-          story.target = self.progress;
+          if (maxScroll() === scrollRange) story.target = self.progress;
+        },
+        onRefresh: (self) => {
+          const nextRange = maxScroll();
+          if (scrollRange === nextRange) return;
+          scrollRange = nextRange;
+          if (story.entered) {
+            window.scrollTo({ top: Math.round(story.target * scrollRange), behavior: 'instant' });
+            self.update();
+          }
         },
       });
       return () => trigger.kill();
@@ -37,7 +47,6 @@ export default function ScrollDriver() {
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      gsap.killTweensOf(window);
     };
   }, []);
 

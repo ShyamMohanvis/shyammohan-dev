@@ -1,13 +1,13 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Vector3 } from 'three';
-import { story, getUI, setUI, closePanel } from '../lib/store';
+import { story, getUI, setUI, closePanel, openPanel } from '../lib/store';
 import { CHAPTER_COPY } from '../data/content';
 import { STORIES } from '../data/stories';
 import { SCENES, chapterAt, clamp, damp, formation, groundY, pathX, sequenceAt, smoothstep, zAt } from '../lib/world';
 import { BEATS } from './shots';
 
-const INTRO_SECONDS = 4.4;
+const INTRO_SECONDS = 2.3;
 const STORY_KEY = { 2: 'medibridge', 3: 'civic', 4: 'digimarg', 5: 'namaste' };
 const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const autoFocusVec = new Vector3();
@@ -20,7 +20,7 @@ export default function Director() {
   const lastHeading = useRef(Math.PI);
 
   useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
+    const dt = Math.min(delta, 0.25);
     story.time += dt;
 
     if (story.introStart !== null && story.intro < 1) {
@@ -30,16 +30,27 @@ export default function Director() {
     // Narrower formation spacing on portrait screens so all four people fit in frame.
     formation.scale = state.size.width / state.size.height < 0.85 ? 0.58 : 1;
 
-    const target = story.entered ? story.target : 0;
-    story.progress = damp(story.progress, target, 3.2, dt);
+    const jump = story.jump;
+    story.jump = null;
+    story.snapCam = Boolean(jump);
+    const target = jump?.progress ?? (story.entered ? story.target : 0);
+    story.progress = jump || Math.abs(story.progress - target) < 0.00008
+      ? target : damp(story.progress, target, 5.2, dt);
 
     const z = zAt(story.progress);
     const x = pathX(z);
     const y = groundY(x, z);
-    const dz = (z - story.pos.z) / Math.max(dt, 1e-4);
-    story.speed = damp(story.speed, Math.abs(dz), 8, dt);
-    if (Math.abs(dz) > 0.15) story.dir = Math.sign(dz);
-    story.pos.set(x, y, z);
+    const dx = x - story.pos.x;
+    const dz = z - story.pos.z;
+    const pace = jump ? 0 : Math.hypot(dx, dz) / Math.max(dt, 1e-4);
+    const previousSpeed = story.speed;
+    story.speed = jump ? 0 : damp(previousSpeed, Math.min(pace, 8), pace > previousSpeed ? 9 : 13, dt);
+    const acceleration = (story.speed - previousSpeed) / Math.max(dt, 1e-4);
+    story.acceleration = jump ? 0 : damp(story.acceleration, clamp(acceleration, -9, 9), 8, dt);
+    if (Math.abs(dz) > 0.002 && !jump) story.dir = Math.sign(dz);
+    story.pos.x = x;
+    story.pos.y = y;
+    story.pos.z = z;
 
     const { index, local } = chapterAt(story.progress);
     story.scene = index;
@@ -57,15 +68,22 @@ export default function Director() {
     }
 
     // Heading and turning.
-    if (story.speed > 0.3) lastHeading.current = (story.dir > 0 ? Math.PI : 0) + Math.PI;
+    if (jump) lastHeading.current = Math.PI;
+    else if (pace > 0.35) lastHeading.current = Math.atan2(dx, dz);
     const g = story.autoGesture;
     const toCamera = Math.atan2(state.camera.position.x - x, state.camera.position.z - z);
-    const camAmount = (index === 1 && story.seq > 0.01) || g === 'celebrate' || g === 'wave' ? 1 : g === 'present' ? 0.55 : 0;
-    const finalFace = story.progress > 0.975 && story.speed < 0.4;
+    const cameraFacing = index === 1 && story.seq > 0.01 || g === 'celebrate' || g === 'wave';
+    const inProject = index >= 2 && index <= 5;
+    const camAmount = cameraFacing ? 1 : inProject && pace < 0.4 ? 0.67 : 0;
+    const finalFace = index === 6 && story.seq > 0.25 && story.speed < 0.4;
+    if (pace > 0.9 && story.time < story.faceUntil) story.faceUntil = 0;
     const intro = !story.entered || story.time < story.faceUntil || finalFace;
     const base = lastHeading.current;
     const desired = intro ? 0 : base + angleDiff(toCamera, base) * camAmount;
-    story.yaw += angleDiff(desired, story.yaw) * (1 - Math.exp(-6 * dt));
+    const turn = angleDiff(desired, story.yaw);
+    const yawStep = clamp(turn * (1 - Math.exp(-8 * dt)), -5 * dt, 5 * dt);
+    story.yaw += jump ? turn : yawStep;
+    story.turnRate = jump ? 0 : damp(story.turnRate, yawStep / Math.max(dt, 1e-4), 10, dt);
 
     story.focusW = damp(story.focusW, story.focus ? 1 : 0, 5, dt);
 
@@ -80,7 +98,8 @@ export default function Director() {
 
     const ui = getUI();
     if (ui.chapter !== index || ui.beat !== beat || ui.step !== step) setUI({ chapter: index, beat, step });
-    if (ui.panel && Math.abs(story.progress - story.panelP) > 0.04) closePanel();
+    if (jump?.panel) openPanel(jump.panel);
+    else if (ui.panel && Math.abs(story.progress - story.panelP) > 0.04) closePanel();
 
     // Dip to warm black as the character walks through the door between two sets.
     let fade = 0;
@@ -97,7 +116,7 @@ export default function Director() {
       root.setProperty('--p', pStr);
       root.setProperty('--fade', fStr);
     }
-  });
+  }, -2);
 
   return null;
 }

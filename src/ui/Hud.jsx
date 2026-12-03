@@ -1,13 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHAPTERS } from '../lib/world';
 import { goToChapter } from '../lib/scroll';
-import { useUI, openPanel } from '../lib/store';
+import { useUI } from '../lib/store';
 import { LINKS, PROFILE, PROJECTS } from '../data/content';
 
 export default function Hud({ onLite }) {
   const chapter = useUI((s) => s.chapter);
   const entered = useUI((s) => s.entered);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useRef(null);
+  const trigger = useRef(null);
+
+  useEffect(() => {
+    if (entered) trigger.current?.focus({ preventScroll: true });
+  }, [entered]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismissOutside = (event) => {
+      if (!menu.current?.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    return () => document.removeEventListener('pointerdown', dismissOutside);
+  }, [menuOpen]);
 
   const CHAPTER_SHORT_NAMES = [
     'Arrival',
@@ -20,7 +35,7 @@ export default function Hud({ onLite }) {
   ];
 
   return (
-    <div className={`hud${entered ? ' hud--on' : ''}`}>
+    <div className={`hud${entered ? ' hud--on' : ''}`} inert={!entered}>
       <header className="hud__top">
         <div className="hud__brand-group">
           <a
@@ -32,7 +47,7 @@ export default function Hud({ onLite }) {
             }}
             aria-label={`${PROFILE.brand} — back to start`}
           >
-            <span className="brand__mark">S</span>
+            <span className="brand__mark" aria-hidden="true">S</span>
             <span className="brand__name">{PROFILE.brand}</span>
           </a>
           <span className="hud__brand-sep" aria-hidden="true">/</span>
@@ -63,41 +78,58 @@ export default function Hud({ onLite }) {
         {/* Right Actions */}
         <div className="hud__actions">
           {/* Recruiter Quick Skip to Projects dropdown */}
-          <div className="hud__projects-dropdown">
+          <div
+            className="hud__projects-dropdown"
+            ref={menu}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && menuOpen) {
+                event.stopPropagation();
+                setMenuOpen(false);
+                trigger.current?.focus();
+              }
+            }}
+          >
             <button
+              ref={trigger}
               type="button"
               className="chip chip--gold"
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
-              aria-label="Direct Project Access"
+              aria-controls="portfolio-shortcuts"
             >
-              <span>Projects ⚡</span>
+              <span>Projects</span>
             </button>
-            {menuOpen && (
-              <div className="hud__projects-menu" role="menu">
-                <p className="hud__projects-title">DIRECT PROJECT ACCESS</p>
+              <div className="hud__projects-menu" id="portfolio-shortcuts" hidden={!menuOpen}>
                 {PROJECTS.map((p, i) => (
                   <button
                     key={p.id}
                     type="button"
                     className="hud__project-item"
-                    role="menuitem"
                     onClick={() => {
+                      trigger.current?.focus({ preventScroll: true });
                       setMenuOpen(false);
-                      // Go to the corresponding chapter (2 for medibridge, 3 for civic, 4 for digimarg, 5 for namaste)
-                      goToChapter(i + 2);
-                      setTimeout(() => openPanel(p), 400);
+                      goToChapter(i + 2, p);
                     }}
                   >
-                    <span className="hud__project-num">0{i + 1}</span>
                     <div className="hud__project-info">
                       <strong>{p.name}</strong>
                       <small>{p.tag.split('·')[0].trim()}</small>
                     </div>
                   </button>
                 ))}
+                <div className="hud__mobile-destinations">
+                  {[[1, 'Achievement'], [6, 'Contact']].map(([index, label]) => (
+                    <button key={index} type="button" className="hud__project-item" onClick={() => {
+                      trigger.current?.focus({ preventScroll: true });
+                      setMenuOpen(false);
+                      goToChapter(index);
+                    }}>{label}</button>
+                  ))}
+                </div>
               </div>
-            )}
           </div>
 
           <a className="chip chip--glass" href={LINKS.resume} download>
@@ -110,7 +142,7 @@ export default function Hud({ onLite }) {
           </a>
 
           <button type="button" className="chip chip--ghost" onClick={onLite} title="Switch to low-resource 2D view">
-            <span>Lite Mode</span>
+            <span>Lite</span>
           </button>
         </div>
       </header>

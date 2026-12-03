@@ -26,7 +26,7 @@ export default function Grade({ quality = 1 }) {
     }
     if (hue.current) hue.current.saturation = g.saturation;
     if (bc.current) {
-      bc.current.brightness = (g.exposure * GLOBAL.baseExposure - 1) * 0.35 - (1 - intro) * 0.6;
+      bc.current.brightness = (g.exposure * GLOBAL.baseExposure - 1) * 0.35 - (1 - intro) * 0.08;
       bc.current.contrast = g.contrast;
     }
     if (vig.current) vig.current.darkness = g.vignette;

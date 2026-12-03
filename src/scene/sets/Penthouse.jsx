@@ -3,9 +3,10 @@ import { useFrame } from '@react-three/fiber';
 import { DoubleSide } from 'three';
 import { B, GlassRailing, Pergola, Plant, Sign, Skyline, canvasTex, useDispose } from '../kit';
 import Hotspot from '../Hotspot';
+import SandProp from '../SandProp';
 import { GlowLight } from '../lights';
 import { story } from '../../lib/store';
-import { PROFILE, LINKS } from '../../data/content';
+import { PROFILE } from '../../data/content';
 
 export const RESUME_PANEL = { id: 'resume', type: 'resume' };
 
@@ -206,6 +207,7 @@ export default function Penthouse() {
       <Plant p={[-13.2, 0, -502]} s={1.9} c="#2f5e3b" />
       <Plant p={[13.2, 0, -450]} s={1.8} />
       <Plant p={[-13.2, 0, -450]} s={1.8} c="#2f5e3b" />
+      <SandProp name="snake-plant" position={[-3.5, 0, -477.4]} rotation={[0, 0.2, 0]} />
 
       {/* 7. Interactive Résumé Dossier */}
       <ResumeDossier />

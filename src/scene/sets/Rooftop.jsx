@@ -1,7 +1,9 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Sparkles } from '@react-three/drei';
+import { Matrix4 } from 'three';
 import { B, GlassRailing, Pergola, Plant, Sign, Skyline, canvasTex, useDispose } from '../kit';
 import Hotspot from '../Hotspot';
+import SandProp from '../SandProp';
 import { GlowLight } from '../lights';
 import { story } from '../../lib/store';
 import { EDUCATION } from '../../data/content';
@@ -9,18 +11,43 @@ import { EDUCATION } from '../../data/content';
 export const SKILLS_PANEL = { id: 'skills', type: 'skillset' };
 export const JOURNEY_PANEL = { id: 'journey', type: 'journey' };
 
-// Festoon overhead string lights with suspended warm Edison bulbs
+const LIGHT_ROWS = 7;
+const LIGHT_COLUMNS = 8;
+const WIRE_SPAN = 18.8;
+const wireHeight = (t) => 3.6 - Math.sin(t * Math.PI) * 0.48;
+
 function StringLights() {
-  const bulbs = useMemo(() => {
-    const out = [];
-    for (let i = 0; i < 7; i++) {
-      const z0 = 3 - i * 8.2;
-      for (let k = 0; k <= 7; k++) {
-        const t = k / 7;
-        out.push([-9.4 + t * 18.8, 3.6 - Math.sin(t * Math.PI) * 0.48, z0]);
+  const bulbs = useRef();
+  const sockets = useRef();
+  const wire = useMemo(() => {
+    const positions = [];
+    for (let row = 0; row < LIGHT_ROWS; row++) {
+      const z = 3 - row * 8.2;
+      for (let segment = 0; segment < 24; segment++) {
+        const a = segment / 24;
+        const b = (segment + 1) / 24;
+        positions.push((a - 0.5) * WIRE_SPAN, wireHeight(a), z, (b - 0.5) * WIRE_SPAN, wireHeight(b), z);
       }
     }
-    return out;
+    return new Float32Array(positions);
+  }, []);
+
+  useLayoutEffect(() => {
+    const matrix = new Matrix4();
+    for (let row = 0; row < LIGHT_ROWS; row++) {
+      const z = 3 - row * 8.2;
+      for (let column = 0; column < LIGHT_COLUMNS; column++) {
+        const t = column / (LIGHT_COLUMNS - 1);
+        const index = row * LIGHT_COLUMNS + column;
+        const x = (t - 0.5) * WIRE_SPAN;
+        bulbs.current.setMatrixAt(index, matrix.makeTranslation(x, wireHeight(t) - 0.105, z));
+        sockets.current.setMatrixAt(index, matrix.makeTranslation(x, wireHeight(t) - 0.035, z));
+      }
+    }
+    for (const mesh of [bulbs.current, sockets.current]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
   }, []);
 
   return (
@@ -34,18 +61,18 @@ function StringLights() {
           </mesh>
         ));
       })}
-      {bulbs.map((p, i) => (
-        <group key={i} position={p}>
-          <mesh>
-            <sphereGeometry args={[0.08, 12, 10]} />
-            <meshBasicMaterial color="#ffe1ad" />
-          </mesh>
-          <mesh position={[0, 0.08, 0]}>
-            <cylinderGeometry args={[0.02, 0.02, 0.08, 8]} />
-            <meshStandardMaterial color="#333" metalness={0.8} />
-          </mesh>
-        </group>
-      ))}
+      <lineSegments>
+        <bufferGeometry><bufferAttribute attach="attributes-position" args={[wire, 3]} /></bufferGeometry>
+        <lineBasicMaterial color="#383238" />
+      </lineSegments>
+      <instancedMesh ref={bulbs} args={[undefined, undefined, LIGHT_ROWS * LIGHT_COLUMNS]}>
+        <sphereGeometry args={[0.066, 8, 6]} />
+        <meshStandardMaterial color="#ffe9ce" emissive="#ffbe76" emissiveIntensity={1.9} />
+      </instancedMesh>
+      <instancedMesh ref={sockets} args={[undefined, undefined, LIGHT_ROWS * LIGHT_COLUMNS]}>
+        <cylinderGeometry args={[0.022, 0.026, 0.075, 6]} />
+        <meshStandardMaterial color="#343238" metalness={0.55} roughness={0.55} />
+      </instancedMesh>
     </group>
   );
 }
@@ -74,14 +101,14 @@ function WorkstationScreen() {
 
         // Code lines
         const lines = [
-          { text: 'import { NeuralEngine, DistributedSync } from "@shyam/core";', color: '#ff7b72' },
-          { text: 'const stack = ["Java", "JavaScript", "React 19", "Node.js", "MongoDB", "Python", "Three.js"];', color: '#79c0ff' },
-          { text: 'async function deployPipeline(agent) {', color: '#d2a8ff' },
-          { text: '  const model = await NeuralEngine.load("transformer-v2");', color: '#e6edf3' },
-          { text: '  const metrics = await model.evaluate({ precision: "FP16", latencyMs: 14 });', color: '#a5d6ff' },
-          { text: '  return { status: "ACTIVE", contributions: 1200, leetcodeSolved: 400+ };', color: '#7ee787' },
+          { text: 'import { chapterAt, groundY, pathX, zAt } from "./world";', color: '#ff7b72' },
+          { text: '', color: '#79c0ff' },
+          { text: 'function sampleWorld(progress) {', color: '#d2a8ff' },
+          { text: '  const z = zAt(progress);', color: '#e6edf3' },
+          { text: '  const x = pathX(z);', color: '#a5d6ff' },
+          { text: '  return { x, y: groundY(x, z), z, chapter: chapterAt(progress) };', color: '#7ee787' },
           { text: '}', color: '#d2a8ff' },
-          { text: '// Ready for Software Development Engineer & AI Roles (2027)', color: '#8b949e' },
+          { text: '// Scroll progress drives the camera and character path.', color: '#8b949e' },
         ];
         lines.forEach((l, i) => {
           g.fillStyle = l.color;
@@ -191,6 +218,7 @@ export default function Rooftop() {
       <Plant p={[11.8, 0, -24]} s={1.4} c="#356844" />
       <Plant p={[-11.8, 0, -42]} s={1.35} />
       <Plant p={[11.8, 0, -42]} s={1.4} c="#356844" />
+      <SandProp name="snake-plant" position={[3.8, 0, -6.4]} rotation={[0, -0.4, 0]} />
 
       {/* HOTSPOT 1: DEVELOPER JOURNEY (Holographic Book & Pedestal) */}
       <group position={[-5.5, 0.58, -14]}>

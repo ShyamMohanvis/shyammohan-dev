@@ -1,32 +1,30 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { CHAPTERS } from './world';
-import { story } from './store';
+import { closePanel, story } from './store';
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
 // UI reveals should finish on time even when a slow device drops frames.
 gsap.ticker.lagSmoothing(0);
 
 export { gsap, ScrollTrigger };
 
-const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+export const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
 // Click navigation reuses the scroll position, so the one scroll-driven
 // controller stays the single source of truth for the whole experience.
-export function goToChapter(index) {
-  if (!story.entered) return;
-  const [start, end] = CHAPTERS[index].range;
-  const progress = index === 0 ? 0 : index === CHAPTERS.length - 1 ? 0.97 : start + (end - start) * 0.12;
-  gsap.to(window, { scrollTo: { y: progress * maxScroll(), autoKill: true }, duration: 2.2, ease: 'power2.inOut' });
+export function goToChapter(index, panel) {
+  const chapter = CHAPTERS[index];
+  if (!story.entered || !chapter) return;
+  const progress = index === 0 ? 0 : index === CHAPTERS.length - 1 ? 0.977
+    : index === 1 ? 0.193 : chapter.stand[0] + 0.002;
+  if (!panel) closePanel();
+  story.target = progress;
+  story.jump = { progress, panel };
+  window.scrollTo({ top: Math.round(progress * maxScroll()), behavior: 'instant' });
 }
 
 export function setScrollLocked(locked) {
   document.documentElement.style.overflow = locked ? 'hidden' : '';
   document.body.style.overflow = locked ? 'hidden' : '';
-}
-
-export function goToProgress(progress) {
-  if (!story.entered) return;
-  gsap.to(window, { scrollTo: { y: progress * maxScroll(), autoKill: true }, duration: 1.6, ease: 'power2.inOut' });
 }

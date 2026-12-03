@@ -1,0 +1,81 @@
+name: Portfolio release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SITE_URL: https://shyammohanvis.github.io/shyammohan-dev/
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=moderate
+      - run: npm audit --omit=dev --audit-level=moderate
+      - run: npm run build
+        env:
+          VITE_EMAILJS_SERVICE_ID: ${{ github.ref == 'refs/heads/main' && secrets.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '' }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ github.ref == 'refs/heads/main' && secrets.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '' }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ github.ref == 'refs/heads/main' && secrets.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '' }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure
+          path: test-results/
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy the verified build
+        id: pages
+        uses: actions/deploy-pages@v4
+      - name: Verify the public release
+        shell: bash
+        run: |
+          for attempt in {1..18}; do
+            revision=$(curl -fsS --max-time 12 "${SITE_URL}build-revision.txt?rev=${GITHUB_SHA}" || true)
+            if [[ "$revision" == "$GITHUB_SHA" ]]; then break; fi
+            sleep 5
+          done
+          [[ "$revision" == "$GITHUB_SHA" ]]
+          curl -fsS "${SITE_URL}" | grep -F "rel=\"canonical\" href=\"${SITE_URL}\""
+          for route in lite credits projects/medibridge projects/civic projects/digimarg projects/namaste; do
+            curl -fsS "${SITE_URL}${route}/" | grep -F "rel=\"canonical\" href=\"${SITE_URL}${route}/\""
+          done
+          for asset in robots.txt sitemap.xml resume.pdf og.png models/shyam_hero.glb models/shyam_hero_mobile.glb models/sand3d/snake-plant.glb models/sand3d/street-bench.glb; do
+            curl -fsS --max-time 20 -o /dev/null "${SITE_URL}${asset}"
+          done

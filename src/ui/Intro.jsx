@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { story, setUI, useUI, openPanel } from '../lib/store';
-import { PROFILE, LINKS, PROJECTS } from '../data/content';
-import { goToChapter } from '../lib/scroll';
+import { story, setUI, useUI } from '../lib/store';
+import { PROFILE, LINKS } from '../data/content';
+import { goToChapter, setScrollLocked } from '../lib/scroll';
 
 // Chapter 00: The Arrival. Cinematic title sequence and introduction.
 export default function Intro({ onLite }) {
@@ -13,6 +13,7 @@ export default function Intro({ onLite }) {
   }, [ready]);
 
   const enter = () => {
+    setScrollLocked(false);
     story.entered = true;
     story.faceUntil = story.time + 2.8;
     story.gesture = { type: 'wave', t0: story.time, dur: 2.6 };
@@ -21,15 +22,16 @@ export default function Intro({ onLite }) {
 
   const jumpToProjects = () => {
     enter();
-    setTimeout(() => {
-      goToChapter(2); // Jump to first project: MediBridge
-    }, 200);
+    story.faceUntil = 0;
+    story.gesture = null;
+    goToChapter(2);
   };
 
   return (
     <section
       className={`intro${ready ? ' intro--ready' : ''}${entered ? ' intro--gone' : ''}`}
       aria-hidden={entered}
+      inert={entered || !ready}
       aria-label="Introduction to Shyam Mohan Vishwakarma's 3D Portfolio"
     >
       <div className="intro__card">
@@ -82,7 +84,7 @@ export default function Intro({ onLite }) {
 
         <div className="intro__footer-row">
           <span className="intro__nav-hint">
-            <kbd>Scroll</kbd> or <kbd>Drag</kbd> to walk through 3D story
+            <kbd>Scroll</kbd> to explore the world
           </span>
           <span className="intro__sep" aria-hidden="true">·</span>
           <a className="intro__quick-link" href={LINKS.resume} download tabIndex={entered ? -1 : 0}>

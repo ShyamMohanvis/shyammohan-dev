@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import { DoubleSide, SRGBColorSpace } from 'three';
 import { B, Plant, Sign, canvasTex, useDispose } from '../kit';
+import SandProp from '../SandProp';
 import Hotspot from '../Hotspot';
 import Npc from '../Npc';
 import { GlowLight } from '../lights';
@@ -280,6 +281,7 @@ function LobbyDecor() {
       <Plant p={[12.6, 0, -396]} s={1.8} c="#2f5e3b" />
       <Plant p={[-12.6, 0, -428]} s={1.7} />
       <Plant p={[12.6, 0, -430]} s={1.8} c="#2f5e3b" />
+      <SandProp name="snake-plant" position={[-3.8, 0, -401.2]} rotation={[0, 0.8, 0]} />
     </group>
   );
 }

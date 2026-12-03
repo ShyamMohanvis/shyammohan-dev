@@ -1,9 +1,10 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, DoubleSide, SRGBColorSpace } from 'three';
-import { B, Sign, Skyline, canvasTex, useDispose } from '../kit';
+import { B, Sign, Skyline, useDispose } from '../kit';
 import Hotspot from '../Hotspot';
 import Npc from '../Npc';
+import SandProp from '../SandProp';
 import { GlowLight } from '../lights';
 import { story } from '../../lib/store';
 import { lerp, smoothstep } from '../../lib/world';
@@ -398,20 +399,13 @@ function ModernShelter() {
         <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={1.4} />
       </mesh>
 
-      {/* Dark Walnut Slat Passenger Waiting Bench */}
-      <group position={[0.2, 0, 0]}>
-        <mesh position={[0, 0.48, 0]} castShadow>
-          <boxGeometry args={[0.85, 0.08, 3.8]} />
-          <meshStandardMaterial color="#451a03" roughness={0.65} metalness={0.05} />
-        </mesh>
-        {/* Bench Metal Legs */}
-        {[-1.4, 1.4].map((z) => (
-          <mesh key={z} position={[0, 0.24, z]}>
-            <boxGeometry args={[0.75, 0.48, 0.08]} />
-            <meshStandardMaterial color="#0f172a" metalness={0.8} roughness={0.3} />
-          </mesh>
-        ))}
-      </group>
+      <SandProp
+        name="street-bench"
+        position={[0.2, 0, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        scale={0.8}
+        fallback={<B p={[0.2, 0.45, 0]} s={[0.85, 0.08, 3.1]} c="#533421" />}
+      />
     </group>
   );
 }

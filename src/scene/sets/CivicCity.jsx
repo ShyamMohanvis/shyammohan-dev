@@ -1,12 +1,13 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, CanvasTexture, DoubleSide, SRGBColorSpace } from 'three';
+import { AdditiveBlending, DoubleSide } from 'three';
 import { B, Sign, Skyline, canvasTex, useDispose } from '../kit';
 import Hotspot from '../Hotspot';
 import Npc from '../Npc';
+import SandProp from '../SandProp';
 import { GlowLight } from '../lights';
 import { story } from '../../lib/store';
-import { clamp, lerp, mulberry32, smoothstep } from '../../lib/world';
+import { lerp, mulberry32, smoothstep } from '../../lib/world';
 import { PROJECTS } from '../../data/content';
 
 const CIVIC_PROJECT = PROJECTS.find((p) => p.id === 'civic');
@@ -559,6 +560,7 @@ export default function CivicCity() {
       {/* 3. High-Rise City Skyline Architecture */}
       <Skyline box={[-85, -16, -295, -195]} y0={0} hMin={16} hMax={46} seed={13} count={34} />
       <Skyline box={[16, 85, -295, -195]} y0={0} hMin={16} hMax={46} seed={17} count={34} />
+      <SandProp name="street-bench" position={[-9.6, 0.24, -236]} rotation={[0, Math.PI / 2, 0]} scale={0.82} />
 
       {/* Ground-Floor Illuminated Retail / Commercial Portals */}
       {[-1, 1].map((s) =>

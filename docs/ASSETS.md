@@ -2,6 +2,17 @@
 
 ## Character
 
+The default lead uses `public/models/shyam_hero.glb` on desktop and `public/models/shyam_hero_mobile.glb` on the mobile profile. Both are simplified Meshopt and WebP exports of
+`public/models/grab3d_businessman_rigged.glb`. Its source is the [Grab3D Businessman](https://grab3d.com/models/characters/businessman/),
+listed as CC0 1.0. The local rig and Idle, Walk, Run, and Penthouse clips are preserved.
+The original export remains accessible for comparison with `?avatar=grab3d`.
+
+```bash
+node scripts/assets/optimize-hero.mjs
+```
+
+### Supporting character
+
 - **File:** `public/models/shyam_character.glb` (about 600 KB, meshopt-compressed).
 - **Source:** "Adventurer" by **Quaternius**, from the Ultimate Animated Character Pack, via Poly Pizza (<https://poly.pizza/m/5EGWBMpuXq>), listed as **CC0 1.0**. Credit is given anyway.
 - **What it has:** hair, eyebrows and eyes, a jacket over an inner layer, trousers with belts, boots, a humanoid skeleton and 24 clips. About 10,200 triangles (the backpack mesh is hidden at runtime).
@@ -50,7 +61,27 @@ Self-hosted via Fontsource: **Fraunces** (display) and **Hanken Grotesk** (inter
 
 ## Everything else
 
-All sets are generated in code: geometry, PBR materials, canvas-painted signage and screens, procedural reflections (`drei` `Environment` with `Lightformer`s, no HDR download). The Open Graph image is rendered by `scripts/make-og.mjs`.
+Sets combine procedural geometry, PBR materials, canvas-painted signage, reflections, and two attributed Sand3D props. The Open Graph image is rendered by `scripts/make-og.mjs`.
+
+## Sand3D asset ledger
+
+The [potted snake plant](https://huggingface.co/datasets/Sandflow/sand3d-nature/blob/740f8e5971174df9652935adca632b113180302e/usda/0000/nature-22b4e35373d64e237fc7.usda) is by Sandflow under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is used for the rooftop, award stage, clinic, hotel, and contact area.
+
+The [street bench](https://huggingface.co/datasets/Sandflow/sand3d-objaverse/blob/92dd5858c177734782734c20f20b2de522b229bf/usda/0009/objaverse-2eec0b2d47f94db38ea31e8c3d2aab07.usda) is Sandflow’s adaptation of [Bench – street furniture](https://sketchfab.com/3d-models/2eec0b2d47f94db38ea31e8c3d2aab07), by sinnervoncrawsz. Both contributions are CC BY 4.0. The bench is used in the civic streetscape and transit shelter.
+
+| Output | Input SHA-256 | Output SHA-256 | Bytes | Output dimensions in meters | Triangles | Draw primitives |
+|---|---|---|---:|---|---:|---:|
+| `snake-plant.glb` | `d8bb5bab4988e292d25bc634f3fbc82288d899567cd1144530cf8d4dec03e56e` | `0bc44659fbb03cf6b091c94404aac32a68e103f7d95675b423d99ffe5ee81503` | 191,916 | 0.918 × 1.120 × 0.625 | 11,188 | 15 |
+| `street-bench.glb` | `f8c8f47a5becc9c23ccba8f09716930bbea417e123470f1a5711ed2580c4c1a1` | `3367f3be7a86830951e1dcb66dc9b2e30857e5dcad480690837a68e44c48518e` | 22,212 | 3.863 × 0.910 × 1.363 | 4,156 | 3 |
+
+Conversion uses Three.js USDLoader and GLTFExporter in Node. The converter accepts standalone USDA geometry, rejects external asset and texture dependencies, and normalizes the Z-up source to Y-up with the base centered at ground level. glTF Transform joins compatible meshes, simplifies the geometry, and applies Meshopt compression. Only the resulting GLBs ship with the website.
+
+```bash
+node scripts/assets/convert-sand3d.mjs snake-plant.usda public/models/sand3d/snake-plant.glb 1.12 snake-plant.json
+node scripts/assets/convert-sand3d.mjs street-bench.usda public/models/sand3d/street-bench.glb 0.91 street-bench.json
+```
+
+The former `shyam_meshy_candidate.glb` was byte-identical to `shyam_final_candidate.glb`. Both query aliases now use the remaining copy.
 
 ## Content provenance and open items
 

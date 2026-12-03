@@ -2,24 +2,21 @@ import { Suspense, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { story } from '../lib/store';
 
-// High-performance sliding-window scene management:
-// Keeps at most 2-3 adjacent sets mounted (current chapter ± 1 neighbor).
-// Sets mount 115m in advance to be ready well before the camera approaches.
-// Sets unmount when > 190m away to eliminate draw calls and memory overhead.
-const MOUNT_AHEAD = 115;
-const UNMOUNT_AT = 190;
-
-export default function Zone({ z0, z1, margin = 45, children }) {
+// Mount nearby sets before they are visible, with a wider buffer on the high tier.
+export default function Zone({ z0, z1, margin = 45, arrival = false, children }) {
   const ref = useRef();
-  const [mounted, setMounted] = useState(false);
+  const low = story.tier === 'low';
+  const [mounted, setMounted] = useState(arrival);
+  const mountAhead = low ? 66 : 95;
+  const unmountAt = low ? 108 : 150;
 
   useFrame(() => {
     const z = story.pos.z;
     const dist = z > z0 ? z - z0 : z < z1 ? z1 - z : 0;
 
-    if (!mounted && dist < MOUNT_AHEAD) {
+    if (!mounted && (arrival || story.entered) && dist < mountAhead) {
       setMounted(true);
-    } else if (mounted && dist > UNMOUNT_AT) {
+    } else if (mounted && dist > unmountAt) {
       setMounted(false);
     }
 

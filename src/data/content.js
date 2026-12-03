@@ -2,7 +2,6 @@
 // (resume.tex), the previous portfolio, or the public READMEs of the repos.
 
 const BASE = import.meta.env.BASE_URL;
-const shot = (name) => `${BASE}shots/${name}`;
 
 export const PROFILE = {
   name: 'Shyam Mohan Vishwakarma',

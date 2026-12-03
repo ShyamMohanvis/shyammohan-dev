@@ -35,7 +35,12 @@ export default function ContactForm() {
     if (values.company) return; // honeypot
     const found = validate(values);
     setErrors(found);
-    if (Object.keys(found).length) return;
+    const first = Object.keys(found)[0];
+    if (first) {
+      const input = e.currentTarget.elements.namedItem(first);
+      requestAnimationFrame(() => input?.focus());
+      return;
+    }
 
     setStatus({ kind: 'sending', text: 'Sending…' });
     try {
@@ -64,9 +69,9 @@ export default function ContactForm() {
     <div className="field">
       <label htmlFor={`c-${id}`}>{label}</label>
       {props.rows ? (
-        <textarea id={`c-${id}`} value={values[id]} onChange={set(id)} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? `c-${id}-err` : undefined} {...props} />
+        <textarea name={id} id={`c-${id}`} value={values[id]} onChange={set(id)} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? `c-${id}-err` : undefined} {...props} />
       ) : (
-        <input id={`c-${id}`} value={values[id]} onChange={set(id)} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? `c-${id}-err` : undefined} {...props} />
+        <input name={id} id={`c-${id}`} value={values[id]} onChange={set(id)} aria-invalid={Boolean(errors[id])} aria-describedby={errors[id] ? `c-${id}-err` : undefined} {...props} />
       )}
       {errors[id] && <p className="field__err" id={`c-${id}-err`}>{errors[id]}</p>}
     </div>

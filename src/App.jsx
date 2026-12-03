@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useState } from 'react';
+import { Component, lazy, memo, Suspense, useCallback, useState } from 'react';
 import { story, setUI, useUI, resetStory } from './lib/store';
 import { detectTier, hasWebGL, prefersReducedMotion } from './lib/device';
 import ScrollDriver from './ui/ScrollDriver';
@@ -11,8 +11,10 @@ import Achievement from './ui/Achievement';
 import Panel from './ui/Panel';
 import ContactCard from './ui/ContactCard';
 import StaticSite from './ui/StaticSite';
+import Credits from './ui/Credits';
+import { readRoute } from './lib/routes';
 
-const Experience = lazy(() => import('./scene/Experience'));
+const Experience = memo(lazy(() => import('./scene/Experience')));
 
 class StageBoundary extends Component {
   state = { failed: false };
@@ -29,9 +31,24 @@ class StageBoundary extends Component {
 }
 
 function pickInitialMode() {
-  if (!hasWebGL()) return { mode: 'static', reason: 'webgl' };
+  const route = readRoute(window.location.pathname);
+  if (route.type === 'credits') return { mode: 'credits' };
+  if (route.type !== 'home') return { mode: 'static', reason: 'chosen' };
+  if (new URLSearchParams(window.location.search).get('view') === 'lite') return { mode: 'static', reason: 'chosen' };
   if (prefersReducedMotion()) return { mode: 'static', reason: 'motion' };
+  if (!hasWebGL()) return { mode: 'static', reason: 'webgl' };
   return { mode: '3d', reason: null };
+}
+
+function setLiteUrl(lite) {
+  const url = new URL(window.location.href);
+  if (lite) url.searchParams.set('view', 'lite');
+  else {
+    url.searchParams.delete('view');
+    url.hash = '';
+    url.pathname = import.meta.env.BASE_URL;
+  }
+  window.history.replaceState(window.history.state, '', url);
 }
 
 export default function App() {
@@ -42,29 +59,37 @@ export default function App() {
   const chapter = useUI((s) => s.chapter);
   const entered = useUI((s) => s.entered);
 
-  const fail = useCallback(() => setMode((cur) => (cur.mode === 'static' ? cur : { mode: 'static', reason: 'webgl' })), []);
+  const fail = useCallback(() => setMode((cur) => (cur.mode === 'static' ? cur : { mode: 'static', reason: 'failed' })), []);
   const enter3d = useCallback(() => {
     if (!hasWebGL()) return;
+    setLiteUrl(false);
     resetStory();
+    window.scrollTo(0, 0);
     setMode({ mode: '3d', reason: null });
   }, []);
   const goStatic = useCallback(() => {
     setUI({ ready: false, entered: false, panel: null });
     story.entered = false;
+    setLiteUrl(true);
+    window.scrollTo(0, 0);
     setMode({ mode: 'static', reason: 'chosen' });
   }, []);
 
+  if (mode === 'credits') return <Credits />;
   if (mode === 'static') {
-    return <StaticSite reason={reason} onEnter3d={hasWebGL() ? enter3d : null} />;
+    const route = readRoute(window.location.pathname);
+    return <StaticSite reason={reason} projectId={route.id} onEnter3d={reason !== 'webgl' ? enter3d : null} />;
   }
 
   return (
     <div className="app" data-chapter={chapter} data-entered={entered}>
-      <StageBoundary onFail={fail}>
-        <Suspense fallback={null}>
-          <Experience onFail={fail} />
-        </Suspense>
-      </StageBoundary>
+      <section className="stage-region" aria-label="3D world">
+        <StageBoundary onFail={fail}>
+          <Suspense fallback={null}>
+            <Experience onFail={fail} />
+          </Suspense>
+        </StageBoundary>
+      </section>
       <ScrollDriver />
       <ChapterText />
       <CaseCard />
@@ -73,7 +98,7 @@ export default function App() {
       <Panel />
       <Hud onLite={goStatic} />
       <Intro onLite={goStatic} />
-      <Loader />
+      <Loader onSkipToLite={goStatic} />
     </div>
   );
 }

@@ -1,6 +1,5 @@
-import { goToProgress } from '../lib/scroll';
+import { goToChapter } from '../lib/scroll';
 import { openPanel, useUI } from '../lib/store';
-import { SCENES } from '../lib/world';
 import { PROJECTS } from '../data/content';
 import { REPORT_SECTIONS, STAGES, STATUS, STORIES } from '../data/stories';
 
@@ -121,8 +120,8 @@ export default function CaseCard() {
   const last = story && step >= story.steps.length - 1;
 
   return (
-    <aside className={`case${show ? ' case--on' : ''}`} aria-label={project ? `${project.name} story` : 'Project story'} aria-hidden={!show}>
-      {show && (
+    <aside className={`case${show ? ' case--on' : ''}`} aria-label={project ? `${project.name} story` : 'Project story'} aria-hidden={!show} inert={!show}>
+      {entered && story && (
         <>
           <header className="case__head">
             <div>
@@ -133,7 +132,7 @@ export default function CaseCard() {
               <button type="button" className="chip chip--gold" onClick={() => openPanel(project)}>
                 Case File ⚡
               </button>
-              <button type="button" className="chip chip--ghost" onClick={() => goToProgress(SCENES[chapter].range[1] + 0.003)}>
+              <button type="button" className="chip chip--ghost" onClick={() => goToChapter(chapter + 1)}>
                 Skip →
               </button>
             </div>

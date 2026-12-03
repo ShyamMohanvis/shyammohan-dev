@@ -25,13 +25,18 @@ const SKY_VERT = /* glsl */ `
 `;
 const SKY_FRAG = /* glsl */ `
   uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uFog; uniform vec3 uSun; uniform vec3 uSunDir;
+  uniform float uHaze;
   varying vec3 vDir;
   void main() {
-    float h = vDir.y;
+    vec3 dir = normalize(vDir);
+    float h = dir.y;
     vec3 c = mix(uFog, uHorizon, smoothstep(-0.02, 0.14, h));
     c = mix(c, uTop, smoothstep(0.08, 0.75, h));
-    float s = max(dot(normalize(vDir), uSunDir), 0.0);
-    c += uSun * (pow(s, 6.0) * 0.18 + pow(s, 64.0) * 0.4 + pow(s, 900.0) * 2.2);
+    float s = max(dot(dir, uSunDir), 0.0);
+    float bands = sin(h * 36.0 + dir.x * 3.5 + sin(dir.z * 7.0)) * 0.5 + 0.5;
+    float veil = smoothstep(0.52, 0.98, bands) * smoothstep(0.02, 0.15, h) * (1.0 - smoothstep(0.24, 0.55, h));
+    c = mix(c, mix(uHorizon, uSun, s * 0.45), veil * uHaze * 0.22);
+    c += uSun * (pow(s, 6.0) * 0.14 + pow(s, 64.0) * 0.34 + pow(s, 900.0) * 1.45);
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -41,8 +46,9 @@ const SKY_FRAG = /* glsl */ `
 const cur = {
   top: new Color(), horizon: new Color(), fog: new Color(), sun: new Color(),
   hemiSky: new Color(), hemiGround: new Color(), sunDir: new Vector3(),
-  near: 10, far: 100, sunI: 1, hemiI: 1, stars: 0,
+  near: 10, far: 100, sunI: 1, hemiI: 1, stars: 0, haze: 0,
 };
+const hazeAt = [0.85, 0, 0, 0.7, 0.55, 0, 1];
 
 function blend(p) {
   let i = 0;
@@ -63,6 +69,7 @@ function blend(p) {
   cur.sunI = lerp(a.sunI, b.sunI, t);
   cur.hemiI = lerp(a.hemiI, b.hemiI, t);
   cur.stars = lerp(a.stars, b.stars, t);
+  cur.haze = lerp(hazeAt[i], hazeAt[i + 1], t);
 }
 
 export default function Atmosphere() {
@@ -79,7 +86,7 @@ export default function Atmosphere() {
   const skyUniforms = useMemo(
     () => ({
       uTop: { value: new Color() }, uHorizon: { value: new Color() }, uFog: { value: new Color() },
-      uSun: { value: new Color() }, uSunDir: { value: new Vector3() },
+      uSun: { value: new Color() }, uSunDir: { value: new Vector3() }, uHaze: { value: 0 },
     }),
     [],
   );
@@ -119,7 +126,7 @@ export default function Atmosphere() {
     blend(story.progress);
     blendGrade(story.progress, grade);
     const intro = story.entered ? 1 : story.intro;
-    gl.toneMappingExposure = lerp(0.3, 1.05, intro) * grade.exposure * GLOBAL.baseExposure;
+    gl.toneMappingExposure = lerp(0.85, 1.05, intro) * grade.exposure * GLOBAL.baseExposure;
 
     if (scene.fog) {
       scene.fog.color.copy(cur.fog);
@@ -132,6 +139,7 @@ export default function Atmosphere() {
     skyUniforms.uFog.value.copy(cur.fog);
     skyUniforms.uSun.value.copy(cur.sun);
     skyUniforms.uSunDir.value.copy(cur.sunDir);
+    skyUniforms.uHaze.value = cur.haze;
 
     if (sky.current) {
       sky.current.position.copy(state.camera.position);
@@ -150,11 +158,13 @@ export default function Atmosphere() {
     }
 
     if (fill.current) {
-      fill.current.position.set(story.pos.x + 2.5, story.pos.y + 3.5, story.pos.z + 7);
-      fill.current.target.position.copy(story.pos);
+      const across = Math.max(-3, Math.min(3, state.camera.position.x - story.pos.x));
+      const facing = Math.sign(state.camera.position.z - story.pos.z) || 1;
+      fill.current.position.set(story.pos.x + across - 1.5, story.pos.y + 4, story.pos.z + facing * 4);
+      fill.current.target.position.set(story.pos.x, story.pos.y + 1.25, story.pos.z);
       fill.current.target.updateMatrixWorld();
-      fill.current.color.copy(cur.sun).lerp(cur.hemiSky, 0.5);
-      fill.current.intensity = 1.15 * grade.fillI;
+      fill.current.color.copy(cur.sun).lerp(cur.hemiSky, 0.62);
+      fill.current.intensity = 1.05 * grade.fillI;
     }
 
     if (rim.current) {
@@ -209,7 +219,7 @@ export default function Atmosphere() {
         shadow-camera-near={1}
         shadow-camera-far={90}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.04}
+        shadow-normalBias={0.026}
       />
     </>
   );
