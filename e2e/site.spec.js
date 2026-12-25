@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const chapters = '.hud__chapter-btn';
 const app = '.app';
-const hero = '**/models/shyam_hero*.glb';
+const hero = '**/models/shyam_*.glb';
 const lite = '.lite';
 
 async function enter(page, tier) {
