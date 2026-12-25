@@ -22,6 +22,7 @@ export default function Hud({ onLite }) {
     if (!state) return;
     hold.current = null;
     cancelAnimationFrame(state.raf);
+    clearInterval(state.timer);
     setHolding(0);
     // A short tap still moves a sensible step.
     const travelled = Math.abs(window.scrollY - state.startY);
@@ -47,17 +48,29 @@ export default function Hud({ onLite }) {
     setHolding(dir);
     const tick = (now) => {
       if (hold.current !== state) return;
-      const dt = Math.min(0.05, (now - state.last) / 1000);
-      state.last = now;
-      const heldFor = (now - state.startedAt) / 1000;
-      const ramp = Math.min(1, 0.45 + heldFor * 0.9); // gentle start, then cruise
-      const speed = maxScroll() * 0.085 * ramp; // full journey ≈ 13s held
-      const next = Math.min(maxScroll(), Math.max(0, window.scrollY + dir * speed * dt));
+      state.rafPending = false;
+      // Position from total elapsed hold time (analytic integral of the
+      // speed ramp), not per-frame dt: on low-fps devices frames are
+      // sparse, and capping dt made holding crawl at a fraction of the
+      // intended speed. Gentle start (0.45×), cruise (1×) after ~0.61s;
+      // full journey ≈ 13s held.
+      const t = (now - state.startedAt) / 1000;
+      const rampFullAt = 0.55 / 0.9;
+      const integral = t < rampFullAt
+        ? 0.45 * t + 0.45 * t * t
+        : 0.45 * rampFullAt + 0.45 * rampFullAt * rampFullAt + (t - rampFullAt);
+      const travelled = maxScroll() * 0.085 * integral;
+      const next = Math.min(maxScroll(), Math.max(0, state.startY + dir * travelled));
       window.scrollTo(0, next);
       if ((dir > 0 && next >= maxScroll()) || (dir < 0 && next <= 0)) { stopHold(); return; }
-      state.raf = requestAnimationFrame(tick);
+      if (!state.rafPending) { state.rafPending = true; state.raf = requestAnimationFrame(tick); }
     };
+    state.rafPending = true;
     state.raf = requestAnimationFrame(tick);
+    // Interval fallback: if rAF is starved (heavy WebGL frame), holding
+    // must still travel. tick() is analytic/idempotent, so double-driving
+    // from rAF + interval is harmless.
+    state.timer = setInterval(() => tick(performance.now()), 50);
   };
 
   useEffect(() => () => { if (hold.current) cancelAnimationFrame(hold.current.raf); }, []);
