@@ -1133,57 +1133,87 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .lite__card:hover, .lite__project:hover { transform: none; }
 }
 
-/* ---- Mobile navigation fixes (2026-12-25 phone screenshot) ---------------- */
+/* ---- Controller + mobile navigation ------------------------------------ */
 .hud__hint-touch { display: none; }
-.mobile-nav { display: none; }
+.controller {
+  position: absolute;
+  right: max(1.1rem, env(safe-area-inset-right));
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(12, 11, 14, 0.72);
+  border: 1px solid rgba(246, 243, 235, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0.92;
+  transition: opacity 0.25s ease;
+}
+.controller:hover, .controller:focus-within { opacity: 1; }
+.hud--on .controller { pointer-events: auto; }
+.controller__btn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 160, 90, 0.5);
+  background: rgba(232, 160, 90, 0.14);
+  color: var(--amber);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.controller__btn--chapter { width: 44px; height: 44px; font-size: 0.95rem; }
+.controller__btn--move { width: 52px; height: 52px; font-size: 1.15rem; }
+.controller__btn--forward {
+  background: linear-gradient(160deg, rgba(232, 160, 90, 0.95), rgba(212, 175, 55, 0.95));
+  color: #1a1206;
+  border-color: rgba(255, 220, 170, 0.8);
+  box-shadow: 0 6px 22px rgba(232, 160, 90, 0.45);
+}
+.controller__btn:hover:not(:disabled) { transform: translateY(-1px); }
+.controller__btn:active:not(:disabled), .controller__btn.is-holding {
+  transform: scale(0.93);
+  background: rgba(232, 160, 90, 0.4);
+  box-shadow: 0 0 0 6px rgba(232, 160, 90, 0.22), 0 6px 22px rgba(232, 160, 90, 0.5);
+}
+.controller__btn--forward:active:not(:disabled), .controller__btn--forward.is-holding {
+  background: linear-gradient(160deg, #f2b877, #e8c65a);
+}
+.controller__btn:disabled { opacity: 0.32; cursor: default; box-shadow: none; }
+.controller__btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.mobile-nav__center { display: grid; justify-items: center; gap: 0.28rem; min-width: 0; padding-inline: 0.15rem; }
+.mobile-nav__label {
+  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw;
+}
+.mobile-nav__dots { display: flex; gap: 0.32rem; }
+.mobile-nav__dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(246, 243, 235, 0.25); }
+.mobile-nav__dot.is-active { background: var(--amber); box-shadow: 0 0 8px rgba(232, 160, 90, 0.8); }
 @media (max-width: 900px) {
   .hud__hint-desktop { display: none; }
   .hud__hint-touch { display: inline; }
-  .hud__bottom-info { bottom: calc(5.4rem + env(safe-area-inset-bottom)); max-width: calc(100vw - 1.5rem); }
+  .hud__bottom-info { bottom: calc(6.6rem + env(safe-area-inset-bottom)); max-width: calc(100vw - 1.5rem); }
   .hud__hint { font-size: 0.66rem; letter-spacing: 0.08em; padding: 0.4rem 0.8rem; }
-  .caption { bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
-  .mobile-nav {
-    position: absolute;
-    left: max(0.65rem, env(safe-area-inset-left));
-    right: max(0.65rem, env(safe-area-inset-right));
-    bottom: max(0.65rem, env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
+  .caption { bottom: calc(6.9rem + env(safe-area-inset-bottom)); }
+  .controller {
+    left: max(0.6rem, env(safe-area-inset-left));
+    right: max(0.6rem, env(safe-area-inset-right));
+    bottom: max(0.6rem, env(safe-area-inset-bottom));
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.4rem;
-    border-radius: 999px;
-    background: rgba(12, 11, 14, 0.78);
-    border: 1px solid rgba(246, 243, 235, 0.14);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    gap: 0.35rem;
+    padding: 0.5rem;
+    opacity: 1;
+    background: rgba(12, 11, 14, 0.82);
   }
-  .hud--on .mobile-nav { pointer-events: auto; }
-  .mobile-nav__btn {
-    min-height: 44px;
-    min-width: 4.6rem;
-    padding: 0 0.9rem;
-    border-radius: 999px;
-    border: 1px solid rgba(232, 160, 90, 0.45);
-    background: rgba(232, 160, 90, 0.14);
-    color: var(--amber);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .mobile-nav__btn:active { transform: scale(0.97); }
-  .mobile-nav__btn:disabled { opacity: 0.35; border-color: var(--faint); color: var(--muted); background: transparent; }
-  .mobile-nav__center { display: grid; justify-items: center; gap: 0.28rem; min-width: 0; }
-  .mobile-nav__label {
-    font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw;
-  }
-  .mobile-nav__dots { display: flex; gap: 0.32rem; }
-  .mobile-nav__dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(246, 243, 235, 0.25); }
-  .mobile-nav__dot.is-active { background: var(--amber); box-shadow: 0 0 8px rgba(232, 160, 90, 0.8); }
+  .controller__btn--chapter { width: 50px; height: 50px; font-size: 1.05rem; }
+  .controller__btn--move { width: 62px; height: 62px; font-size: 1.35rem; }
   .tag { max-width: calc(100vw - 20px); font-size: 0.68rem; letter-spacing: 0.07em; white-space: normal; }
 }
 @media (max-width: 768px) {
@@ -1205,5 +1235,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hud__top .brand__name { font-size: 0.85rem; letter-spacing: 0.05em; }
   .hud__actions { gap: 0.15rem; }
   .hud__actions .chip { font-size: 0.6rem; padding: 0 0.38rem; }
-  .mobile-nav__btn { min-width: 4.1rem; padding: 0 0.6rem; }
+  .controller__btn--move { width: 56px; height: 56px; }
+  .controller__btn--chapter { width: 46px; height: 46px; }
+  .mobile-nav__label { max-width: 24vw; font-size: 0.62rem; }
 }
