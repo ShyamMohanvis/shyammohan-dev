@@ -17,11 +17,30 @@ const AVATAR_FILES = {
   final: 'shyam_final_candidate',
   meshy: 'shyam_final_candidate',
   grab3d: 'grab3d_businessman_rigged',
+  hero: 'shyam_hero',
+  avatar: 'shyam_avatar',
 };
+// Lead character: the custom v2 Shyam (likeness, full clip set: Idle/Walk/Run/
+// Wave/Interact/Point/Celebrate). Low tier gets the lighter stylised avatar
+// (26k tris vs 137k) with the same gesture coverage minus Point/Celebrate,
+// which fall back to the procedural layers below.
 const avatar = Object.hasOwn(AVATAR_FILES, avatarParam) ? AVATAR_FILES[avatarParam]
-  : story.tier === 'low' ? 'shyam_hero_mobile' : 'shyam_hero';
+  : story.tier === 'low' ? 'shyam_avatar' : 'shyam_character_v2';
 export const AVATAR_URL = `${import.meta.env.BASE_URL}models/${avatar}.glb`;
 const HEIGHT = 1.78;
+// Ground distance covered by one full gait cycle (two steps), measured from
+// foot-bone travel in each clip. Playback rate is derived from these so the
+// planted foot moves backwards at exactly the scroll ground speed — no
+// foot sliding. (v2 walk: 0.71 m step, run: 1.16 m step, at 1.78 m height.)
+const GAIT_CYCLE = {
+  shyam_character_v2: { walk: 1.42, run: 2.32 },
+  shyam_character_next: { walk: 1.44, run: 2.34 },
+  shyam_final_candidate: { walk: 1.44, run: 2.2 },
+  shyam_avatar: { walk: 1.7, run: 1.95 },
+  shyam_hero: { walk: 1.66, run: 1.8 },
+  shyam_hero_mobile: { walk: 1.66, run: 1.8 },
+};
+const gait = GAIT_CYCLE[avatar] || { walk: 1.45, run: 2.3 };
 
 const q1 = new Quaternion();
 const q2 = new Quaternion();
@@ -121,14 +140,16 @@ export default function Character() {
     const penthouse = action('penthouse');
     const wave = action('wave');
     const present = action('interact');
+    const celebrateClip = action('celebrate');
+    const pointClip = action('point');
     return {
-      mixer, idle, walk, run, penthouse, wave, present, scale, offsetY, contacts,
+      mixer, idle, walk, run, penthouse, wave, present, celebrateClip, pointClip, scale, offsetY, contacts,
       soleOffset: lowestFoot(contacts) * scale + offsetY, lift: 0,
-      actions: [idle, walk, run, penthouse, wave, present].filter(Boolean),
-      motion: 0, jog: 0, greeting: 0, presentation: 0, finale: 0, lean: 0, bank: 0,
+      actions: [idle, walk, run, penthouse, wave, present, celebrateClip, pointClip].filter(Boolean),
+      motion: 0, jog: 0, greeting: 0, presentation: 0, finale: 0, lean: 0, bank: 0, pointW: 0,
       pointAt: new Vector3(),
-      upperR: findBone(scene, ['UpperArmR', 'RightArm', 'ArmR']), lowerR: findBone(scene, ['LowerArmR', 'RightForeArm', 'ForeArmR']), wristR: findBone(scene, ['WristR', 'RightHand', 'HandR']),
-      upperL: findBone(scene, ['UpperArmL', 'LeftArm', 'ArmL']), lowerL: findBone(scene, ['LowerArmL', 'LeftForeArm', 'ForeArmL']), wristL: findBone(scene, ['WristL', 'LeftHand', 'HandL']),
+      upperR: findBone(scene, ['UpperArmR', 'RightArm', 'ArmR', 'ArmUpperR']), lowerR: findBone(scene, ['LowerArmR', 'RightForeArm', 'ForeArmR', 'ArmLowerR']), wristR: findBone(scene, ['WristR', 'RightHand', 'HandR', 'ArmHandR']),
+      upperL: findBone(scene, ['UpperArmL', 'LeftArm', 'ArmL', 'ArmUpperL']), lowerL: findBone(scene, ['LowerArmL', 'LeftForeArm', 'ForeArmL', 'ArmLowerL']), wristL: findBone(scene, ['WristL', 'LeftHand', 'HandL', 'ArmHandL']),
       head: findBone(scene, 'Head'),
       lookW: 0, armW: 0, celebrateW: 0,
     };
@@ -156,8 +177,14 @@ export default function Character() {
     g.rotation.y = story.yaw;
 
     const v = story.speed;
-    rig.motion = damp(rig.motion, smoothstep(0.1, 0.65, v), 12, dt);
-    rig.jog = damp(rig.jog, smoothstep(3.4, 5.8, v), 9, dt);
+    // Asymmetric blending: ease into the gait, glide out of it. Fast symmetric
+    // damping popped between idle and walk at start/stop.
+    const motionTarget = smoothstep(0.08, 0.55, v);
+    rig.motion = damp(rig.motion, motionTarget, motionTarget > rig.motion ? 7 : 5, dt);
+    // Run takes over at a believable jogging speed instead of forcing the
+    // walk clip to spin ever faster (the old 3.4-5.8 band caused sliding).
+    const jogTarget = smoothstep(2.3, 3.7, v);
+    rig.jog = damp(rig.jog, jogTarget, jogTarget > rig.jog ? 6 : 4.5, dt);
     const auto = story.autoGesture;
     const wave = Math.max(gestureWeight('wave'), auto === 'wave' ? 1 : 0);
     const present = Math.max(gestureWeight('present'), gestureWeight('nod') * 0.6, auto === 'present' ? 1 : 0);
@@ -165,24 +192,42 @@ export default function Character() {
     const moving = rig.walk || rig.run ? rig.motion : 0;
     const still = 1 - moving;
     const jog = !rig.run ? 0 : !rig.walk ? 1 : rig.jog;
-    rig.greeting = damp(rig.greeting, wave, 11, dt);
-    rig.presentation = damp(rig.presentation, present, 8, dt);
-    rig.finale = damp(rig.finale, story.scene === 6 ? smoothstep(0.45, 0.8, story.seq) : 0, 6, dt);
+    rig.greeting = damp(rig.greeting, wave, 8, dt);
+    rig.presentation = damp(rig.presentation, present, 6, dt);
+    rig.finale = damp(rig.finale, story.scene === 6 ? smoothstep(0.45, 0.8, story.seq) : 0, 5, dt);
+    rig.celebrateW = damp(rig.celebrateW, celebrate * still, 6, dt);
     const waveWeight = rig.wave ? still * rig.greeting : 0;
     const presentWeight = rig.present ? (still - waveWeight) * rig.presentation : 0;
-    const finaleWeight = rig.penthouse ? (still - waveWeight - presentWeight) * rig.finale : 0;
-    rig.idle.setEffectiveWeight(still - waveWeight - presentWeight - finaleWeight);
+    // Finale pose: Penthouse clip on the old hero, Celebrate clip on v2.
+    const finaleAction = rig.penthouse || rig.celebrateClip;
+    const finaleWeight = finaleAction ? (still - waveWeight - presentWeight) * rig.finale : 0;
+    const celebrateWeight = rig.celebrateClip && finaleAction !== rig.celebrateClip
+      ? (still - waveWeight - presentWeight - finaleWeight) * rig.celebrateW : 0;
+    // Pointing: the authored Point clip carries the gesture; the procedural
+    // aim below only corrects it toward the actual target.
+    const pointTarget = story.focus && story.focusW > 0.2 ? story.focus : auto === 'point' ? story.autoFocus : null;
+    if (pointTarget) rig.pointAt.copy(pointTarget);
+    const pointing = pointTarget && still > 0.7 ? (story.focus ? story.focusW : 1) : 0;
+    rig.pointW = damp(rig.pointW, pointing, 6, dt);
+    const pointWeight = rig.pointClip
+      ? Math.max(0, still - waveWeight - presentWeight - finaleWeight - celebrateWeight) * rig.pointW : 0;
+    rig.idle.setEffectiveWeight(Math.max(0, still - waveWeight - presentWeight - finaleWeight - celebrateWeight - pointWeight));
     rig.wave?.setEffectiveWeight(waveWeight);
     rig.present?.setEffectiveWeight(presentWeight);
-    rig.penthouse?.setEffectiveWeight(finaleWeight).setEffectiveTimeScale(0.85);
+    rig.pointClip?.setEffectiveWeight(pointWeight);
+    finaleAction?.setEffectiveWeight(finaleWeight + celebrateWeight).setEffectiveTimeScale(0.9);
 
     // Keep both gaits at the same stride phase as their weights cross over.
     if (rig.walk && rig.run) {
       rig.run.time = rig.walk.time / rig.walk.getClip().duration * rig.run.getClip().duration;
     }
-    const frequency = clamp(v / (1.55 + jog * 1.15), 0.68, 2.25);
-    rig.walk?.setEffectiveWeight(moving * (1 - jog)).setEffectiveTimeScale(frequency * rig.walk.getClip().duration);
-    rig.run?.setEffectiveWeight(moving * jog).setEffectiveTimeScale(frequency * rig.run.getClip().duration);
+    // Stride-matched playback: cycles/sec = ground speed / measured cycle
+    // distance, so the planted foot travels backwards at ground speed.
+    // The floor keeps steps from freezing mid-blend at very low speed.
+    const walkRate = clamp(v / gait.walk, 0.45, 1.9);
+    const runRate = clamp(v / gait.run, 0.45, 1.9);
+    rig.walk?.setEffectiveWeight(moving * (1 - jog)).setEffectiveTimeScale(walkRate * rig.walk.getClip().duration);
+    rig.run?.setEffectiveWeight(moving * jog).setEffectiveTimeScale(runRate * rig.run.getClip().duration);
     rig.mixer.update(Math.min(dt, 0.08));
 
     // Posture follows acceleration and direction changes around a ground-level pivot.
@@ -195,17 +240,16 @@ export default function Character() {
     // ---- procedural layers on top of the clips -------------------------------
     g.updateMatrixWorld(true);
     if (rig.contacts.length) {
+      // Keep the lowest sole on the ground: lift out of sinking, and pull
+      // back down out of floating (the old correction only ever lifted).
       const clearance = lowestFoot(rig.contacts) - story.pos.y - rig.lift;
-      const correction = clamp(rig.soleOffset - clearance - 0.008, 0, 0.13);
+      const correction = clamp(rig.soleOffset - clearance - 0.008, -0.045, 0.13);
       rig.lift = damp(rig.lift, correction, correction > rig.lift ? 28 : 18, dt);
       body.current.position.y = rig.lift;
       body.current.updateMatrixWorld(true);
     }
     const fwd = v3.set(0, 0, 1).applyQuaternion(g.quaternion);
-    const pointTarget = story.focus && story.focusW > 0.2 ? story.focus : auto === 'point' ? story.autoFocus : null;
-    if (pointTarget) rig.pointAt.copy(pointTarget);
-    const pointing = pointTarget && still > 0.7 ? (story.focus ? story.focusW : 1) : 0;
-    rig.armW = damp(rig.armW, pointing, 7, dt);
+    rig.armW = damp(rig.armW, pointing * (rig.pointClip ? 0.45 : 1), 7, dt);
     if (rig.armW > 0.01 && rig.upperR && rig.lowerR) {
       rig.upperR.getWorldPosition(v1);
       const dir = aimDirection.copy(rig.pointAt).sub(v1).normalize();
@@ -213,7 +257,6 @@ export default function Character() {
       aimBone(rig.lowerR, rig.wristR, dir, rig.armW);
     }
 
-    rig.celebrateW = damp(rig.celebrateW, celebrate * still, 8, dt);
     const out = side.set(-1, 0, 0).applyQuaternion(g.quaternion);
     const handWave = !rig.wave ? rig.greeting * still * (1 - rig.celebrateW) * (1 - rig.armW) : 0;
     if (handWave > 0.01) {
@@ -223,7 +266,8 @@ export default function Character() {
       aimBone(rig.lowerR, rig.wristR, armR, handWave);
     }
 
-    if (rig.celebrateW > 0.01) {
+    // Procedural celebrate arms only when the model has no Celebrate clip.
+    if (!rig.celebrateClip && rig.celebrateW > 0.01) {
       const wob = Math.sin(story.time * 7) * 0.12;
       const dirR = armR.copy(up).multiplyScalar(0.85).addScaledVector(out, 0.5 + wob).addScaledVector(fwd, 0.27).normalize();
       const dirL = armL.copy(up).multiplyScalar(0.85).addScaledVector(out, -(0.5 + wob)).addScaledVector(fwd, 0.27).normalize();

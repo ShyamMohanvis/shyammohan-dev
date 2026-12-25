@@ -11,7 +11,7 @@ export default function Credits() {
         <section aria-labelledby="asset-models">
           <h2 id="asset-models">3D models and animation</h2>
           <ul>
-            <li>The lead uses the Grab3D <a href="https://grab3d.com/models/characters/businessman/">Businessman model</a>, released under CC0 1.0. The portfolio uses an adapted rig and optimized geometry and textures.</li>
+            <li>The lead character is a custom model of Shyam built for this site (geometry, outfit, hair, glasses and animation clips authored in Blender, based on a CC0 Blender Studio human base). On low-powered devices a lighter stylised version is used, whose skeleton and clips come from Quaternius’s Ultimate Animated Character Pack (CC0 1.0).</li>
             <li>Supporting and team characters use CC0 models from Quaternius’s Ultimate Animated Character Pack, with adapted colors and animation clips.</li>
           </ul>
         </section>
