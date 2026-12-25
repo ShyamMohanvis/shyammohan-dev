@@ -21,7 +21,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { background: var(--ink); color-scheme: dark; overflow-x: clip; }
+html { background: var(--ink); color-scheme: dark; overflow-x: clip; overscroll-behavior-y: none; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--ink); color: var(--cream); font-family: var(--ui); font-size: 16px; line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1, h2, h3 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
@@ -34,6 +34,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---- stage ---------------------------------------------------------------- */
 .stage { position: fixed !important; inset: 0; width: 100%; height: 100vh; height: 100dvh; z-index: 0; touch-action: pan-y; }
+/* R3F sets touch-action:none on the canvas, which blocks swipe-to-scroll on phones. */
+.stage canvas { touch-action: pan-y !important; }
 .scroller { height: var(--scroll-len); pointer-events: none; }
 .app { position: relative; overflow-anchor: none; }
 
@@ -1129,4 +1131,79 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .tag:hover, .btn:hover, .enter:hover, .panel__close:hover,
   .panel__thumbs button:hover, .hud__project-item:hover,
   .lite__card:hover, .lite__project:hover { transform: none; }
+}
+
+/* ---- Mobile navigation fixes (2026-12-25 phone screenshot) ---------------- */
+.hud__hint-touch { display: none; }
+.mobile-nav { display: none; }
+@media (max-width: 900px) {
+  .hud__hint-desktop { display: none; }
+  .hud__hint-touch { display: inline; }
+  .hud__bottom-info { bottom: calc(5.4rem + env(safe-area-inset-bottom)); max-width: calc(100vw - 1.5rem); }
+  .hud__hint { font-size: 0.66rem; letter-spacing: 0.08em; padding: 0.4rem 0.8rem; }
+  .caption { bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
+  .mobile-nav {
+    position: absolute;
+    left: max(0.65rem, env(safe-area-inset-left));
+    right: max(0.65rem, env(safe-area-inset-right));
+    bottom: max(0.65rem, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem;
+    border-radius: 999px;
+    background: rgba(12, 11, 14, 0.78);
+    border: 1px solid rgba(246, 243, 235, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  }
+  .hud--on .mobile-nav { pointer-events: auto; }
+  .mobile-nav__btn {
+    min-height: 44px;
+    min-width: 4.6rem;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 160, 90, 0.45);
+    background: rgba(232, 160, 90, 0.14);
+    color: var(--amber);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .mobile-nav__btn:active { transform: scale(0.97); }
+  .mobile-nav__btn:disabled { opacity: 0.35; border-color: var(--faint); color: var(--muted); background: transparent; }
+  .mobile-nav__center { display: grid; justify-items: center; gap: 0.28rem; min-width: 0; }
+  .mobile-nav__label {
+    font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38vw;
+  }
+  .mobile-nav__dots { display: flex; gap: 0.32rem; }
+  .mobile-nav__dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(246, 243, 235, 0.25); }
+  .mobile-nav__dot.is-active { background: var(--amber); box-shadow: 0 0 8px rgba(232, 160, 90, 0.8); }
+  .tag { max-width: calc(100vw - 20px); font-size: 0.68rem; letter-spacing: 0.07em; white-space: normal; }
+}
+@media (max-width: 768px) {
+  /* Shorter travel on phones: fewer swipes per chapter. */
+  :root { --scroll-len: 950vh; }
+}
+@media (max-width: 720px) {
+  .hud__top {
+    padding-top: max(0.55rem, env(safe-area-inset-top));
+    flex-wrap: nowrap;
+  }
+  .hud__brand-group { flex: 0 1 auto; min-width: 0; }
+  .hud__top .brand__name { font-size: 0.92rem; letter-spacing: 0.08em; }
+  .hud__actions { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+  .hud__actions .chip { font-size: 0.64rem; letter-spacing: 0.01em; padding: 0 0.45rem; }
+}
+@media (max-width: 400px) {
+  .hud__top { gap: 0.35rem; padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right)); }
+  .hud__top .brand__name { font-size: 0.85rem; letter-spacing: 0.05em; }
+  .hud__actions { gap: 0.15rem; }
+  .hud__actions .chip { font-size: 0.6rem; padding: 0 0.38rem; }
+  .mobile-nav__btn { min-width: 4.1rem; padding: 0 0.6rem; }
 }

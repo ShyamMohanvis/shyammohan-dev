@@ -155,9 +155,42 @@ export default function Hud({ onLite }) {
       <div className="hud__bottom-info">
         <p className="hud__hint" aria-hidden="true">
           <span className="hud__hint-dot" />
-          <span>Scroll to travel · Click glowing nodes to inspect</span>
+          <span className="hud__hint-desktop">Scroll to travel · Click glowing nodes to inspect</span>
+          <span className="hud__hint-touch">Swipe up to travel · Tap glowing nodes</span>
         </p>
       </div>
+
+      {/* Mobile chapter navigation: prev / next + dots (chapter ribbon is hidden on small screens) */}
+      <nav className="mobile-nav" aria-label="Chapter navigation">
+        <button
+          type="button"
+          className="mobile-nav__btn"
+          aria-label="Previous chapter"
+          disabled={chapter <= 0}
+          onClick={() => goToChapter(chapter - 1)}
+        >
+          <span aria-hidden="true">‹</span> Prev
+        </button>
+        <div className="mobile-nav__center">
+          <span className="mobile-nav__label">
+            0{chapter} · {CHAPTER_SHORT_NAMES[chapter] || CHAPTERS[chapter]?.label}
+          </span>
+          <span className="mobile-nav__dots" aria-hidden="true">
+            {CHAPTERS.map((c) => (
+              <span key={c.id} className={`mobile-nav__dot${chapter === c.index ? ' is-active' : ''}`} />
+            ))}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="mobile-nav__btn"
+          aria-label="Next chapter"
+          disabled={chapter >= CHAPTERS.length - 1}
+          onClick={() => goToChapter(chapter + 1)}
+        >
+          Next <span aria-hidden="true">›</span>
+        </button>
+      </nav>
     </div>
   );
 }
