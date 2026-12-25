@@ -56,3 +56,10 @@ GitHub Pages serves the portfolio. The release workflow verifies the build befor
 ## Content
 
 Copy lives in `src/data/content.js`, `src/data/projects.js` and `src/data/stories.js`. To add a project, append to `PROJECTS`, add a story to `STORIES`, and build a set in `src/scene/sets/`.
+
+## AI City + Professional mode (feature/ai-city)
+
+- `?view=professional` — recruiter-facing portfolio (intro, projects, skills, education, achievements, resume, Explore AI City).
+- `?view=city` — lazy-loaded Interactive AI City: five procedural project districts (Civic Tower, Arohi Intelligence Centre *experimental*, MediBridge Healthcare *synthetic data*, AnimationSLM Studio *prototype*, NamasteStay Hotel), orbit/zoom/pan, day/night, guided tour, minimap, keyboard district list, case-study panels.
+- Cinematic portfolio (default) and Lite fallback (`?view=lite`, reduced-motion, no-WebGL) are preserved.
+- Arohi/AnimationSLM are labelled research prototypes; no unverified benchmarks are claimed.

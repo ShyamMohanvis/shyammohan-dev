@@ -111,7 +111,7 @@ export const EDUCATION = {
   type: 'milestone',
   date: '2023 – 2027',
   title: 'Education',
-  body: 'B.Tech in CSE (AI & ML), Noida Institute of Engineering and Technology, Greater Noida. CGPA 8.0. Earlier: CBSE Class XII at Urmil Unique Central Academy (2021–22) and CBSE Class X at Don Bosco School (2019–20).',
+  body: 'B.Tech in CSE (AI & ML), Noida Institute of Engineering and Technology, Greater Noida. CGPA 8.25. Earlier: CBSE Class XII at Urmil Unique Central Academy (2021–22) and CBSE Class X at Don Bosco School (2019–20).',
 };
 
 export const SKILLS = [

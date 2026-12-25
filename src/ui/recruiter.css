@@ -1,0 +1,11 @@
+
+.pro{min-height:100vh;background:#0a1220;color:#e8eef5;padding:2.5rem clamp(1rem,5vw,4rem);line-height:1.6}
+.pro__hero{max-width:900px}.pro h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:.4rem 0}
+.pro__kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;color:#57c8dc}.pro__lead{font-size:1.15rem;color:#c3d2e2;max-width:44rem}
+.pro__actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0}.pro__btn{border:1px solid #2d4a68;color:#e8eef5;border-radius:999px;padding:.65rem 1.1rem;text-decoration:none}
+.pro__btn--solid{background:#57c8dc;color:#07131f;font-weight:700;border-color:#57c8dc}.pro a{color:#57c8dc}.pro__btn{color:#e8eef5}.pro__btn--solid{color:#07131f}
+.pro section{margin-top:2.5rem;max-width:1100px}.pro__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.pro__card{background:#111d2c;border:1px solid #22344a;border-radius:16px;padding:1.1rem}.pro__card h3{margin:.3rem 0}.pro__stack{color:#9fb4c8}
+.pro__chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0}.pro__chips li{border:1px solid #2d4a68;border-radius:999px;padding:.35rem .8rem}
+.pro :focus-visible{outline:3px solid #f0b35e;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.pro *{animation:none!important;transition:none!important}}
