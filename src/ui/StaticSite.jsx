@@ -30,6 +30,8 @@ export default function StaticSite({ reason, onEnter3d, projectId }) {
             <button type="button" className="btn btn--solid" onClick={onEnter3d}>Enter the 3D world</button>
           )}
           <a className="btn" href={LINKS.resume} download>Résumé</a>
+          <a className="btn btn--solid" href="?view=city">Explore AI City</a>
+          <a className="btn" href="?view=professional">Professional portfolio</a>
           <a className="btn" href="#l-projects">Projects</a>
           <a className="btn" href="#l-contact">Contact</a>
           <a className="btn" href={creditsUrl}>Credits</a>
@@ -43,7 +45,7 @@ export default function StaticSite({ reason, onEnter3d, projectId }) {
         <section aria-labelledby="l-about">
           <h2 id="l-about">About</h2>
           <p>
-            B.Tech in CSE (AI &amp; ML) at NIET, Greater Noida, graduating {PROFILE.graduation} (CGPA 8.0). 300+ LeetCode problems solved. Seeking a Software
+            B.Tech in CSE (AI &amp; ML) at NIET, Greater Noida, graduating {PROFILE.graduation} (CGPA 8.25). 300+ LeetCode problems solved. Seeking a Software
             Development Engineer role to build scalable applications.
           </p>
         </section>

@@ -94,6 +94,10 @@ export default function Intro({ onLite }) {
           <button type="button" className="intro__quick-link" onClick={onLite} tabIndex={entered ? -1 : 0}>
             Lite Version
           </button>
+          <span className="intro__sep" aria-hidden="true">·</span>
+          <a className="intro__quick-link" href="?view=professional" tabIndex={entered ? -1 : 0}>Professional</a>
+          <span className="intro__sep" aria-hidden="true">·</span>
+          <a className="intro__quick-link" href="?view=city" tabIndex={entered ? -1 : 0}>Explore AI City</a>
         </div>
       </div>
     </section>

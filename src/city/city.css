@@ -1,0 +1,15 @@
+
+.city{min-height:100vh;background:#0a1220;color:#e8eef5;font-family:inherit}
+.city__bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;padding:1rem 1.25rem;background:#0e1724;border-bottom:1px solid #22344a}
+.city__bar h1{font-size:1.25rem;margin:.15rem 0}.city__kicker{letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:#57c8dc;margin:0}
+.city__bar nav{display:flex;flex-wrap:wrap;gap:.5rem}.city__bar button,.city__bar a{background:#16263a;color:#e8eef5;border:1px solid #2d4a68;border-radius:999px;padding:.5rem .9rem;text-decoration:none;cursor:pointer;font:inherit}
+.city__bar button:hover,.city__bar a:hover{border-color:#57c8dc}.city__bar :focus-visible,.city__list button:focus-visible{outline:3px solid #f0b35e;outline-offset:2px}
+.city__stage{position:relative;height:min(68vh,720px);min-height:420px}.city__stage canvas{touch-action:none}
+.city__hint{position:absolute;left:1rem;bottom:1rem;background:rgba(10,18,32,.82);padding:.45rem .8rem;border-radius:999px;font-size:.85rem;pointer-events:none}
+.city__minimap{position:absolute;right:1rem;top:1rem;width:150px;height:120px;border:1px solid #2d4a68;border-radius:10px}
+.city__lower{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:1rem;padding:1rem 1.25rem 2rem;background:#0a1220}
+.city__list{display:grid;gap:.55rem;align-content:start}.city__list button{text-align:left;background:#111d2c;color:#e8eef5;border:1px solid #22344a;border-radius:12px;padding:.75rem .9rem;cursor:pointer;font:inherit}
+.city__list button span{display:block;color:#9fb4c8;font-size:.82rem;margin-top:.2rem}.city__list button.is-active{border-color:#57c8dc;background:#152a42}
+.city__panel{background:#111d2c;border:1px solid #22344a;border-radius:16px;padding:1.1rem 1.25rem;line-height:1.55}.city__panel h2{margin:.25rem 0 .7rem}.city__panel a{color:#57c8dc}
+@media(max-width:760px){.city__lower{grid-template-columns:1fr}.city__stage{height:58vh;min-height:360px}.city__minimap{width:104px;height:84px}.city__hint{font-size:.75rem;max-width:62%}}
+@media(prefers-reduced-motion:reduce){.city *{animation:none!important;transition:none!important}}

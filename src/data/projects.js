@@ -66,7 +66,7 @@ export const PROJECTS = [
     contribution: ['Team project with Arpit, Prakhar and Pranav. Shyam’s résumé scope: AI-assisted classification, routing, SOS emergency complaints and live tracking dashboards.'],
     caveat: 'The classifier is a mock by default in the public repository. Field-worker and evidence flows are specified in the v2.0 documentation.',
     shots: [{ src: shot('civic-hero.webp'), caption: 'Civic Lens AI home' }],
-    github: 'https://github.com/ShyamMohanvis/CIVIC-LENS-AI',
+    github: null, // public repo link returned 404 on 2026-12-25; removed until restored
     live: null,
   },
   {

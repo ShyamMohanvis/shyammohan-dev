@@ -12,9 +12,11 @@ import Panel from './ui/Panel';
 import ContactCard from './ui/ContactCard';
 import StaticSite from './ui/StaticSite';
 import Credits from './ui/Credits';
+import Recruiter from './ui/Recruiter';
 import { readRoute } from './lib/routes';
 
 const Experience = memo(lazy(() => import('./scene/Experience')));
+const AICity = lazy(() => import('./city/AICity'));
 
 class StageBoundary extends Component {
   state = { failed: false };
@@ -34,7 +36,13 @@ function pickInitialMode() {
   const route = readRoute(window.location.pathname);
   if (route.type === 'credits') return { mode: 'credits' };
   if (route.type !== 'home') return { mode: 'static', reason: 'chosen' };
-  if (new URLSearchParams(window.location.search).get('view') === 'lite') return { mode: 'static', reason: 'chosen' };
+  const view = new URLSearchParams(window.location.search).get('view');
+  if (view === 'professional' || view === 'recruiter') return { mode: 'professional' };
+  if (view === 'city') {
+    if (!hasWebGL()) return { mode: 'static', reason: 'webgl' };
+    return { mode: 'city' };
+  }
+  if (view === 'lite') return { mode: 'static', reason: 'chosen' };
   if (prefersReducedMotion()) return { mode: 'static', reason: 'motion' };
   if (!hasWebGL()) return { mode: 'static', reason: 'webgl' };
   return { mode: '3d', reason: null };
@@ -76,6 +84,14 @@ export default function App() {
   }, []);
 
   if (mode === 'credits') return <Credits />;
+  if (mode === 'professional') return <Recruiter />;
+  if (mode === 'city') return (
+    <StageBoundary onFail={fail}>
+      <Suspense fallback={<p role="status" style={{ padding: '2rem' }}>Loading AI City…</p>}>
+        <AICity />
+      </Suspense>
+    </StageBoundary>
+  );
   if (mode === 'static') {
     const route = readRoute(window.location.pathname);
     return <StaticSite reason={reason} projectId={route.id} onEnter3d={reason !== 'webgl' ? enter3d : null} />;
