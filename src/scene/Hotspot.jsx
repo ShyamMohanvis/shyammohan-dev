@@ -29,7 +29,7 @@ export default function Hotspot({
     openPanel(panel, wp);
   };
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const s = damp(body.current.scale.x, hovered.current ? 1.1 : 1, 10, dt);
     body.current.scale.setScalar(s);
@@ -39,6 +39,16 @@ export default function Hotspot({
       const o = story.entered ? 1 - smoothstep(16, 30, d) : 0;
       const interactive = o > 0.3;
       button.current.style.opacity = o.toFixed(2);
+      // Keep the label fully on-screen: drei centres it on the projected point,
+      // which clips at the edges on narrow phones — shift it back inside.
+      if (o > 0.01) {
+        wp.y += labelY;
+        wp.project(state.camera);
+        const half = button.current.offsetWidth / 2;
+        const cx = ((wp.x + 1) / 2) * state.size.width;
+        const shift = Math.min(Math.max(cx, half + 10), state.size.width - half - 10) - cx;
+        button.current.style.transform = shift ? `translateX(${shift.toFixed(1)}px)` : '';
+      }
       button.current.style.pointerEvents = interactive ? 'auto' : 'none';
       button.current.tabIndex = interactive ? 0 : -1;
       button.current.inert = !interactive;

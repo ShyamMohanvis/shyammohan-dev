@@ -50,7 +50,29 @@ test('responsive navigation, fast access, and keyboard disclosure', async ({ pag
       controls.map((control) => control.getBoundingClientRect().right));
     expect(Math.max(...bounds)).toBeLessThan(width);
   }
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const boxes = await page.locator('.hud__top .brand, .hud__actions .chip, .mobile-nav').evaluateAll((els) =>
+      els.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right }; }));
+    for (const box of boxes) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.mobile-nav')).toBeVisible();
+  await expect(page.locator('.hud__hint-touch')).toBeVisible();
+  await expect(page.locator('.hud__hint-desktop')).toBeHidden();
+  await expect.poll(async () => page.locator('.tag').evaluateAll((tags) =>
+    tags.filter((tag) => Number(getComputedStyle(tag).opacity) > 0.3)
+      .every((tag) => { const r = tag.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; })))
+    .toBe(true);
+  await page.getByRole('button', { name: 'Next chapter' }).click();
+  await expect(page.locator(app)).toHaveAttribute('data-chapter', '3');
+  await page.getByRole('button', { name: 'Previous chapter' }).click();
+  await expect(page.locator(app)).toHaveAttribute('data-chapter', '2');
   const button = page.getByRole('button', { name: 'Projects', exact: true });
   await button.focus();
   await page.keyboard.press('Enter');
@@ -131,5 +153,14 @@ test('project, Lite, and credits routes work with JavaScript disabled', async ({
     await expect(page.getByRole('heading', { name: 'Asset credits' })).toBeVisible();
   } finally {
     await context.close();
+  }
+});
+
+test('professional and Lite views do not overflow on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const url of ['./?view=professional', './lite/']) {
+    await page.goto(url);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   }
 });

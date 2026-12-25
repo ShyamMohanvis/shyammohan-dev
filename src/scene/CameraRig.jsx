@@ -70,10 +70,12 @@ export default function CameraRig() {
     // Portrait screens: pull back and widen so the character and set both fit.
     const aspect = state.size.width / state.size.height;
     if (aspect < 0.85) {
-      const k = 1 + (0.85 - aspect) * 0.75;
+      // Stronger pull-back on phones: full character (incl. feet) stays in frame
+      // above the mobile nav bar instead of filling the screen.
+      const k = 1 + (0.85 - aspect) * 1.25;
       s.dir.copy(s.pos).sub(s.look).multiplyScalar(k);
       s.pos.copy(s.look).add(s.dir);
-      s.fov += 4;
+      s.fov += 4 + (0.85 - aspect) * 10;
     }
 
     // Team shots move in on landscape screens.
@@ -120,7 +122,8 @@ export default function CameraRig() {
 
     const sideCard = state.size.width > 820 || (short && state.size.width >= 520);
     let wantShiftY = !story.entered && aspect < 0.85 ? 0.19
-      : story.entered && story.scene === 1 ? (short ? -0.05 : -0.03) : 0;
+      : story.entered && story.scene === 1 ? (short ? -0.05 : -0.03)
+      : story.entered && aspect < 0.85 ? 0.045 : 0;
     let minShift = -1;
     let minShiftY = -1;
     if (inProject) {
