@@ -1,15 +1,92 @@
 import { useEffect, useRef, useState } from 'react';
 import { CHAPTERS } from '../lib/world';
-import { goToChapter } from '../lib/scroll';
-import { useUI } from '../lib/store';
+import { goToChapter, maxScroll } from '../lib/scroll';
+import { closePanel, useUI } from '../lib/store';
 import { LINKS, PROFILE, PROJECTS } from '../data/content';
 
 export default function Hud({ onLite }) {
   const chapter = useUI((s) => s.chapter);
   const entered = useUI((s) => s.entered);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [holding, setHolding] = useState(0);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
   const menu = useRef(null);
   const trigger = useRef(null);
+  const hold = useRef(null);
+
+  // Controller hold-to-travel: drives the same window scroll the swipe /
+  // wheel uses, so character gait + camera respond via scroll velocity.
+  const stopHold = () => {
+    const state = hold.current;
+    if (!state) return;
+    hold.current = null;
+    cancelAnimationFrame(state.raf);
+    setHolding(0);
+    // A short tap still moves a sensible step.
+    const travelled = Math.abs(window.scrollY - state.startY);
+    const minStep = maxScroll() * 0.035;
+    if (performance.now() - state.startedAt < 300 && travelled < minStep) {
+      const from = window.scrollY;
+      const to = Math.min(maxScroll(), Math.max(0, from + state.dir * minStep));
+      const t0 = performance.now();
+      const stepAnim = (now) => {
+        const t = Math.min(1, (now - t0) / 320);
+        window.scrollTo(0, from + (to - from) * (1 - (1 - t) ** 3));
+        if (t < 1 && !hold.current) requestAnimationFrame(stepAnim);
+      };
+      requestAnimationFrame(stepAnim);
+    }
+  };
+
+  const startHold = (dir) => {
+    if (hold.current || !entered) return;
+    closePanel();
+    const state = { dir, raf: 0, last: performance.now(), startedAt: performance.now(), startY: window.scrollY };
+    hold.current = state;
+    setHolding(dir);
+    const tick = (now) => {
+      if (hold.current !== state) return;
+      const dt = Math.min(0.05, (now - state.last) / 1000);
+      state.last = now;
+      const heldFor = (now - state.startedAt) / 1000;
+      const ramp = Math.min(1, 0.45 + heldFor * 0.9); // gentle start, then cruise
+      const speed = maxScroll() * 0.085 * ramp; // full journey ≈ 13s held
+      const next = Math.min(maxScroll(), Math.max(0, window.scrollY + dir * speed * dt));
+      window.scrollTo(0, next);
+      if ((dir > 0 && next >= maxScroll()) || (dir < 0 && next <= 0)) { stopHold(); return; }
+      state.raf = requestAnimationFrame(tick);
+    };
+    state.raf = requestAnimationFrame(tick);
+  };
+
+  useEffect(() => () => { if (hold.current) cancelAnimationFrame(hold.current.raf); }, []);
+
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setAtStart(window.scrollY <= 4);
+        setAtEnd(window.scrollY >= maxScroll() - 4);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, [entered]);
+
+  const holdProps = (dir) => ({
+    onPointerDown: (e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic events */ } startHold(dir); },
+    onPointerUp: stopHold,
+    onPointerCancel: stopHold,
+    onLostPointerCapture: stopHold,
+    onContextMenu: (e) => e.preventDefault(),
+    onKeyDown: (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(dir); } },
+    onKeyUp: (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stopHold(); } },
+    onBlur: stopHold,
+  });
 
   useEffect(() => {
     if (entered) trigger.current?.focus({ preventScroll: true });
@@ -155,21 +232,31 @@ export default function Hud({ onLite }) {
       <div className="hud__bottom-info">
         <p className="hud__hint" aria-hidden="true">
           <span className="hud__hint-dot" />
-          <span className="hud__hint-desktop">Scroll to travel · Click glowing nodes to inspect</span>
-          <span className="hud__hint-touch">Swipe up to travel · Tap glowing nodes</span>
+          <span className="hud__hint-desktop">Hold ▲ to travel · Scroll · Click glowing nodes</span>
+          <span className="hud__hint-touch">Hold ▲ to travel · Tap glowing nodes</span>
         </p>
       </div>
 
-      {/* Mobile chapter navigation: prev / next + dots (chapter ribbon is hidden on small screens) */}
-      <nav className="mobile-nav" aria-label="Chapter navigation">
+      {/* Controller: hold ▲/▼ to travel, ⏮/⏭ jump chapters. One bar on
+          every screen size — big and obvious on phones, compact on desktop. */}
+      <nav className="mobile-nav controller" aria-label="Travel controller">
         <button
           type="button"
-          className="mobile-nav__btn"
+          className="controller__btn controller__btn--chapter"
           aria-label="Previous chapter"
           disabled={chapter <= 0}
           onClick={() => goToChapter(chapter - 1)}
         >
-          <span aria-hidden="true">‹</span> Prev
+          <span aria-hidden="true">⏮</span>
+        </button>
+        <button
+          type="button"
+          className={`controller__btn controller__btn--move${holding === -1 ? ' is-holding' : ''}`}
+          aria-label="Hold to travel back"
+          disabled={atStart}
+          {...holdProps(-1)}
+        >
+          <span aria-hidden="true">▼</span>
         </button>
         <div className="mobile-nav__center">
           <span className="mobile-nav__label">
@@ -183,12 +270,21 @@ export default function Hud({ onLite }) {
         </div>
         <button
           type="button"
-          className="mobile-nav__btn"
+          className={`controller__btn controller__btn--move controller__btn--forward${holding === 1 ? ' is-holding' : ''}`}
+          aria-label="Hold to travel forward"
+          disabled={atEnd}
+          {...holdProps(1)}
+        >
+          <span aria-hidden="true">▲</span>
+        </button>
+        <button
+          type="button"
+          className="controller__btn controller__btn--chapter"
           aria-label="Next chapter"
           disabled={chapter >= CHAPTERS.length - 1}
           onClick={() => goToChapter(chapter + 1)}
         >
-          Next <span aria-hidden="true">›</span>
+          <span aria-hidden="true">⏭</span>
         </button>
       </nav>
     </div>
