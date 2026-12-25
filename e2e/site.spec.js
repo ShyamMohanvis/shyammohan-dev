@@ -3,7 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 const chapters = '.hud__chapter-btn';
 const app = '.app';
-const hero = '**/models/shyam_*.glb';
+const hero = '**/models/businessman.glb.txt';
+const heroFallback = '**/models/shyam_avatar.glb';
 const lite = '.lite';
 
 async function enter(page, tier) {
@@ -76,9 +77,11 @@ test('waiting for the avatar keeps entry disabled and Lite available', async ({ 
 
 test('asset failure and WebGL context loss fall back to Lite', async ({ page }) => {
   await page.route(hero, (route) => route.abort());
+  await page.route(heroFallback, (route) => route.abort());
   await page.goto('./?tier=low', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText(/The 3D scene could not continue/)).toBeVisible();
   await page.unroute(hero);
+  await page.unroute(heroFallback);
   await enter(page, 'low');
   await page.locator('canvas').dispatchEvent('webglcontextlost', { cancelable: true });
   await expect(page.getByText(/The 3D scene could not continue/)).toBeVisible();

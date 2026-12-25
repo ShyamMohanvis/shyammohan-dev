@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { use, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { AnimationMixer, Box3, CanvasTexture, DoubleSide, Euler, LoopRepeat, Quaternion, Vector3 } from 'three';
@@ -20,19 +20,51 @@ const AVATAR_FILES = {
   hero: 'shyam_hero',
   avatar: 'shyam_avatar',
 };
-// Lead character: the custom v2 Shyam (likeness, full clip set: Idle/Walk/Run/
-// Wave/Interact/Point/Celebrate). Low tier gets the lighter stylised avatar
-// (26k tris vs 137k) with the same gesture coverage minus Point/Celebrate,
-// which fall back to the procedural layers below.
-const avatar = Object.hasOwn(AVATAR_FILES, avatarParam) ? AVATAR_FILES[avatarParam]
-  : story.tier === 'low' ? 'shyam_avatar' : 'shyam_character_v2';
-export const AVATAR_URL = `${import.meta.env.BASE_URL}models/${avatar}.glb`;
+// Lead character: Quaternius "Business Man" (CC0, https://poly.pizza/m/JFrLIKqvCH),
+// chosen by Shyam from rendered candidates. The GLB ships gzip+base64-encoded as a
+// text asset (businessman.glb.txt, ~467 KB) because the deployment pipeline only
+// accepts text files; it is decoded in the browser below. Long-term clean route:
+// upload the binary GLB to public/models/ via the GitHub web UI and point
+// BUSINESSMAN_ASSET_URL at it directly. If decoding/fetching fails for any reason
+// (old browser without DecompressionStream, network error), the lighter local
+// stylised avatar is used instead so the hero is never blank or broken.
+const BUSINESSMAN_ASSET_URL = `${import.meta.env.BASE_URL}models/businessman.glb.txt`;
+const FALLBACK_URL = `${import.meta.env.BASE_URL}models/shyam_avatar.glb`;
+const override = Object.hasOwn(AVATAR_FILES, avatarParam) ? AVATAR_FILES[avatarParam] : null;
+export const AVATAR_URL = override ? `${import.meta.env.BASE_URL}models/${override}.glb` : BUSINESSMAN_ASSET_URL;
+
+let leadModelPromise = null;
+function resolveLeadModel() {
+  if (override) return Promise.resolve({ url: AVATAR_URL, key: override });
+  if (!leadModelPromise) {
+    leadModelPromise = (async () => {
+      try {
+        if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
+        const res = await fetch(BUSINESSMAN_ASSET_URL);
+        if (!res.ok) throw new Error(`businessman asset ${res.status}`);
+        const b64 = (await res.text()).replace(/\s+/g, '');
+        const bin = atob(b64);
+        const gz = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) gz[i] = bin.charCodeAt(i);
+        const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const glb = await new Response(stream).blob();
+        if (glb.size < 100000) throw new Error('businessman asset too small');
+        return { url: URL.createObjectURL(glb), key: 'businessman' };
+      } catch {
+        return { url: FALLBACK_URL, key: 'shyam_avatar' };
+      }
+    })();
+  }
+  return leadModelPromise;
+}
 const HEIGHT = 1.78;
 // Ground distance covered by one full gait cycle (two steps), measured from
-// foot-bone travel in each clip. Playback rate is derived from these so the
-// planted foot moves backwards at exactly the scroll ground speed — no
-// foot sliding. (v2 walk: 0.71 m step, run: 1.16 m step, at 1.78 m height.)
+// foot-bone travel in each clip at the 1.78 m display height. Playback rate is
+// derived from these so the planted foot moves backwards at exactly the scroll
+// ground speed — no foot sliding. Business Man: model height 1.825 m (scale
+// 0.975), walk foot travel 0.88 m/step, run 1.01 m/step (FK-measured).
 const GAIT_CYCLE = {
+  businessman: { walk: 1.72, run: 1.96 },
   shyam_character_v2: { walk: 1.42, run: 2.32 },
   shyam_character_next: { walk: 1.44, run: 2.34 },
   shyam_final_candidate: { walk: 1.44, run: 2.2 },
@@ -40,7 +72,6 @@ const GAIT_CYCLE = {
   shyam_hero: { walk: 1.66, run: 1.8 },
   shyam_hero_mobile: { walk: 1.66, run: 1.8 },
 };
-const gait = GAIT_CYCLE[avatar] || { walk: 1.45, run: 2.3 };
 
 const q1 = new Quaternion();
 const q2 = new Quaternion();
@@ -110,11 +141,12 @@ function gestureWeight(type) {
   return smoothstep(0, 0.35, t) * fadeOut;
 }
 
-export default function Character() {
+function CharacterModel({ url, modelKey }) {
   const group = useRef();
   const body = useRef();
   const shadow = useRef();
-  const source = useGLTF(AVATAR_URL);
+  const source = useGLTF(url);
+  const gait = GAIT_CYCLE[modelKey] || { walk: 1.45, run: 2.3 };
   const { animations } = source;
   const scene = useMemo(() => clone(source.scene), [source.scene]);
   const high = story.tier === 'high';
@@ -129,7 +161,7 @@ export default function Character() {
     const contacts = ['LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase', 'FootL', 'FootR']
       .map((name) => findBone(scene, name)).filter(Boolean);
     const mixer = new AnimationMixer(scene);
-    const names = new Map(animations.map((clip) => [clip.name.toLowerCase(), clip]));
+    const names = new Map(animations.map((clip) => [clip.name.split('|').pop().toLowerCase(), clip]));
     const action = (name) => {
       const clip = names.get(name);
       return clip && mixer.clipAction(clip).setLoop(LoopRepeat, Infinity);
@@ -158,13 +190,21 @@ export default function Character() {
   useEffect(() => {
     for (const action of rig.actions) action.reset().setEffectiveWeight(action === rig.idle ? 1 : 0).play();
     scene.traverse((o) => {
+      // Business Man ships with brown hair; darken it (separate Hair/Eyebrows
+      // materials, suit/skin untouched) to match Shyam's black hair.
+      if (modelKey === 'businessman' && o.isMesh) {
+        for (const m of [].concat(o.material)) {
+          if (m.name === 'Hair') m.color.set('#171310');
+          if (m.name === 'Eyebrows') m.color.set('#100d0b');
+        }
+      }
       if (!o.isMesh) return;
       o.castShadow = high;
       o.receiveShadow = false;
       o.frustumCulled = false;
     });
     return () => rig.mixer.stopAllAction();
-  }, [scene, high, rig]);
+  }, [scene, high, rig, modelKey]);
 
   useEffect(() => () => blob.dispose(), [blob]);
 
@@ -199,7 +239,7 @@ export default function Character() {
     const waveWeight = rig.wave ? still * rig.greeting : 0;
     const presentWeight = rig.present ? (still - waveWeight) * rig.presentation : 0;
     // Finale pose: Penthouse clip on the old hero, Celebrate clip on v2.
-    const finaleAction = rig.penthouse || rig.celebrateClip;
+    const finaleAction = rig.penthouse || rig.celebrateClip || rig.wave;
     const finaleWeight = finaleAction ? (still - waveWeight - presentWeight) * rig.finale : 0;
     const celebrateWeight = rig.celebrateClip && finaleAction !== rig.celebrateClip
       ? (still - waveWeight - presentWeight - finaleWeight) * rig.celebrateW : 0;
@@ -212,10 +252,10 @@ export default function Character() {
     const pointWeight = rig.pointClip
       ? Math.max(0, still - waveWeight - presentWeight - finaleWeight - celebrateWeight) * rig.pointW : 0;
     rig.idle.setEffectiveWeight(Math.max(0, still - waveWeight - presentWeight - finaleWeight - celebrateWeight - pointWeight));
-    rig.wave?.setEffectiveWeight(waveWeight);
+    if (finaleAction !== rig.wave) rig.wave?.setEffectiveWeight(waveWeight);
     rig.present?.setEffectiveWeight(presentWeight);
     rig.pointClip?.setEffectiveWeight(pointWeight);
-    finaleAction?.setEffectiveWeight(finaleWeight + celebrateWeight).setEffectiveTimeScale(0.9);
+    finaleAction?.setEffectiveWeight(Math.max(finaleAction === rig.wave ? waveWeight : 0, finaleWeight + celebrateWeight)).setEffectiveTimeScale(0.9);
 
     // Keep both gaits at the same stride phase as their weights cross over.
     if (rig.walk && rig.run) {
@@ -323,4 +363,11 @@ export default function Character() {
       </mesh>
     </group>
   );
+}
+
+export default function Character() {
+  // Suspends until the lead model is decoded (or the fallback is chosen), so
+  // the entry screen stays gated on the character actually being ready.
+  const { url, key } = use(resolveLeadModel());
+  return <CharacterModel url={url} modelKey={key} />;
 }

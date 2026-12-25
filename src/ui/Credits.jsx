@@ -11,7 +11,7 @@ export default function Credits() {
         <section aria-labelledby="asset-models">
           <h2 id="asset-models">3D models and animation</h2>
           <ul>
-            <li>The lead character is a custom model of Shyam built for this site (geometry, outfit, hair, glasses and animation clips authored in Blender, based on a CC0 Blender Studio human base). On low-powered devices a lighter stylised version is used, whose skeleton and clips come from Quaternius’s Ultimate Animated Character Pack (CC0 1.0).</li>
+            <li>The lead character is the “Business Man” model by <a href="https://poly.pizza/m/JFrLIKqvCH">Quaternius on Poly Pizza</a>, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> (public domain), with hair colour adapted for this site. If that model cannot load, a lighter stylised avatar from Quaternius’s Ultimate Animated Character Pack (CC0 1.0) is used instead.</li>
             <li>Supporting and team characters use CC0 models from Quaternius’s Ultimate Animated Character Pack, with adapted colors and animation clips.</li>
           </ul>
         </section>
