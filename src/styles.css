@@ -1154,6 +1154,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity 0.25s ease;
 }
 .controller:hover, .controller:focus-within { opacity: 1; }
+/* Desktop controller sits bottom-centre; lift the story case panel above
+   it so the round buttons never cover Case File / Skip. */
+@media (min-width: 901px) {
+  .app .case { bottom: calc(6.4rem + env(safe-area-inset-bottom)); max-height: calc(100dvh - 11rem); }
+}
 .hud--on .controller { pointer-events: auto; }
 .controller__btn {
   flex: 0 0 auto;
