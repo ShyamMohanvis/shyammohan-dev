@@ -1,6 +1,8 @@
 # SHYAM — interactive 3D portfolio
 
-A cinematic, scroll-driven 3D story of **Shyam Mohan Vishwakarma**: full-stack developer and B.Tech CSE (AI & ML) undergraduate at NIET, Greater Noida (2027).
+A cinematic, scroll-driven 3D story of **Shyam Mohan Vishwakarma**: AI/full-stack developer and B.Tech CSE (AI & ML) undergraduate at NIET, Greater Noida (2027).
+
+**Live:** [Cinematic portfolio](https://shyammohanvis.github.io/shyammohan-dev/) · [Professional mode](https://shyammohanvis.github.io/shyammohan-dev/?view=professional) · [Interactive AI City](https://shyammohanvis.github.io/shyammohan-dev/?view=city) · [Lite version](https://shyammohanvis.github.io/shyammohan-dev/?view=lite)
 
 Scroll to walk a stylised character through seven connected scenes. In each project scene the character stops, the set plays the project's story, and a card walks through **Problem → Frustration → Solution → Workflow → Architecture → Result**, tagging every step as *Built*, *Demo data* or *Documented*.
 
@@ -18,7 +20,7 @@ Every project also has a full **Case file** panel and a **Skip** button, and a *
 
 ## Stack
 
-React 19 · Vite · Three.js · React Three Fiber v9 · Drei · GSAP + ScrollTrigger + `@gsap/react` · plain CSS · Vercel.
+React 19 · Vite · Three.js · React Three Fiber v9 · Drei · GSAP + ScrollTrigger + `@gsap/react` · plain CSS · GitHub Pages.
 
 ## How it works
 
@@ -26,7 +28,7 @@ React 19 · Vite · Three.js · React Three Fiber v9 · Drei · GSAP + ScrollTri
 - **Stand and walk.** `src/lib/world.js` maps progress to a path with flat stretches. While the visitor scrolls through a flat stretch the character holds still and the set plays; between them he walks.
 - **Authored camera.** `src/scene/shots.js` holds absolute camera keys and per-scene character beats (point, present, celebrate, wave).
 - **Sets** (`src/scene/sets/`) are procedural: PBR materials, canvas-painted signage and screens, instanced seats and confetti, procedural reflections. Props read `story.seq` and are pure functions of it.
-- **Character.** The Grab3D Businessman rig uses compressed geometry and textures. Idle, walk and run blend by travel speed, with acceleration and turning influencing posture. The lead can wave, point, celebrate, look and nod using procedural bone aiming (`src/scene/Character.jsx`).
+- **Character.** The Quaternius Business Man rig (CC0) ships self-hosted with compressed geometry. Idle, walk and run blend by travel speed, with acceleration and turning influencing posture. The lead can wave, point, celebrate, look and nod using procedural bone aiming (`src/scene/Character.jsx`).
 - **Performance.** Chapters load near the visitor, a fixed light pool follows the character, and the renderer uses high, balanced desktop, or mobile profiles. Lite loads readable HTML without the 3D runtime.
 - **Fallbacks.** No WebGL 2, a lost context, a scene error or `prefers-reduced-motion` show the HTML portfolio. Open it directly with `?view=lite`.
 
